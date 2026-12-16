@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusAnchor — Deep Focus &amp; Distraction Shield for Android</title>
+  <meta name="description" content="Download FocusAnchor for Android. Block distracting apps, YouTube Shorts, Instagram Reels, and websites with exact screen-time limits and zero telemetry." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+  <div class="page-shell">
+    <!-- Top Navigation -->
+    <header class="navbar">
+      <a href="#" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <path d="M18 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" fill="#F4CA44"/>
+            <path d="M18 11v18m0 0c-6.5 0-11-4.5-11-10.5h3.5c0 4 3 7 7.5 7s7.5-3 7.5-7H29c0 6-4.5 10.5-11 10.5Z" stroke="#F4CA44" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 15h12" stroke="#F4CA44" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">FocusAnchor</span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" id="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#blocker">Shield</a>
+        <a href="#screentime">Screen Time</a>
+        <a href="#install-guide">Install Guide</a>
+        <a href="#updates">Updates</a>
+        <a href="#download" class="nav-cta">Download APK</a>
+      </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">100% Local • Android 7 – 17</p>
+          <h1>Deep focus &amp;<br />zero distractions</h1>
+          <p class="hero-sub">
+            All the tools you need to block distracting apps, Shorts, Reels, and websites with exact screen-time limits—running privately on your phone.
+          </p>
+          <div class="hero-actions">
+            <a href="FocusAnchor-release.apk" download class="btn btn-dark">
+              Download APK (v1.0.0)
+            </a>
+            <a href="#install-guide" class="btn btn-teal">
+              Install Guide
+            </a>
+          </div>
+          <p class="hero-meta">
+            <span>Signed Release • 51.2 MB</span>
+            <span>•</span>
+            <span>No Ads • No Cloud Tracking</span>
+          </p>
+        </div>
+
+        <!-- Painterly Hero Illustration inspired by reference -->
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 540 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Bold painterly background splashes -->
+            <path d="M96 290C54 220 74 118 148 76C222 34 316 58 340 132C362 198 310 296 232 320C168 340 124 338 96 290Z" fill="#F4CA44" opacity="0.95"/>
+            <path d="M225 68C288 22 396 36 446 108C496 180 484 286 410 338C342 386 244 374 202 308C164 248 168 110 225 68Z" fill="#147D73"/>
+            <path d="M168 112C220 52 332 48 398 112C452 164 452 262 392 318C334 372 222 368 170 302C126 246 124 162 168 112Z" fill="#A8325A" opacity="0.62"/>
+
+            <!-- Floating Phone + Chronograph Ring -->
+            <rect x="215" y="72" width="186" height="292" rx="34" fill="#0B0D12" stroke="#F6E6C2" stroke-width="5"/>
+            <rect x="229" y="88" width="158" height="260" rx="24" fill="#101829"/>
+            <rect x="286" y="96" width="44" height="6" rx="3" fill="#2A364F"/>
+
+            <!-- Chronograph Ring inside Phone -->
+            <circle cx="308" cy="184" r="54" stroke="#1E2D4A" stroke-width="10"/>
+            <circle id="hero-ring-arc" class="hero-ring-arc" cx="308" cy="184" r="54" stroke="#38BDF8" stroke-width="10" stroke-linecap="round" stroke-dasharray="339.29" stroke-dashoffset="0" transform="rotate(-90 308 184)"/>
+            <text class="hero-anchored-label" x="308" y="180" text-anchor="middle" fill="#34D399" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="800" letter-spacing="1.5">ANCHORED</text>
+            <text id="hero-timer-text" x="308" y="202" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="800">25:00</text>
+
+            <!-- Phone Bottom Shield Pill -->
+            <rect x="249" y="264" width="118" height="36" rx="18" fill="#F4CA44"/>
+            <text x="308" y="287" text-anchor="middle" fill="#090A0D" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="800">7 Apps Locked</text>
+
+            <!-- Painterly Visor / Shield Emblem on Left -->
+            <path d="M108 188C108 138 148 98 198 98H218V276H198C148 276 108 236 108 188Z" fill="#F8E7C8" stroke="#0B0D12" stroke-width="5"/>
+            <path d="M132 188C132 152 160 124 196 124H208V252H196C160 252 132 224 132 188Z" fill="#38BDF8" opacity="0.35"/>
+            <path d="M168 156V214M168 214C152 214 140 202 140 186H150C150 196 158 204 168 204C178 204 186 196 186 186H196C196 202 184 214 168 214Z" stroke="#0B0D12" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="168" cy="146" r="8" fill="#0B0D12"/>
+
+            <!-- Dynamic Accent Strokes -->
+            <path d="M396 86C426 98 448 128 452 162" stroke="#F4CA44" stroke-width="7" stroke-linecap="round"/>
+            <path d="M84 148C70 174 68 206 78 236" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="434" cy="288" r="14" fill="#F4CA44"/>
+            <circle cx="118" cy="316" r="10" fill="#38BDF8"/>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Dual Pill Showcase Cards (Exact Reference Signature) -->
+      <section class="dual-pills" id="blocker">
+        <article class="pill-card pill-yellow">
+          <div class="pill-art" aria-hidden="true">
+            <svg viewBox="0 0 180 180" fill="none">
+              <circle cx="90" cy="90" r="68" fill="#0B0D12" opacity="0.10"/>
+              <path d="M90 32L138 52V92C138 122 117 146 90 156C63 146 42 122 42 92V52L90 32Z" fill="#0B0D12"/>
+              <path d="M90 44L126 59V91C126 115 110 134 90 142C70 134 54 115 54 91V59L90 44Z" fill="#141821"/>
+              <rect x="70" y="68" width="40" height="44" rx="10" fill="#147D73"/>
+              <path d="M84 82L100 90L84 98V82Z" fill="#F4CA44"/>
+              <path d="M64 114L116 66" stroke="#F4CA44" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="pill-content">
+            <h2>App &amp; Shorts Shield</h2>
+            <p>
+              Block distracting apps, YouTube Shorts, Instagram Reels, Facebook Reels, and websites with exact second-level daily limits.
+            </p>
+            <a href="#screentime" class="pill-link">Explore shield →</a>
+          </div>
+        </article>
+
+        <article class="pill-card pill-dark">
+          <div class="pill-art" aria-hidden="true">
+            <svg viewBox="0 0 180 180" fill="none">
+              <circle cx="90" cy="90" r="68" fill="#38BDF8" opacity="0.08"/>
+              <circle cx="90" cy="90" r="54" stroke="#2D323B" stroke-width="3" stroke-dasharray="8 8"/>
+              <rect x="52" y="46" width="76" height="88" rx="20" fill="#11161F" stroke="#147D73" stroke-width="4"/>
+              <path d="M90 66V102M90 102L76 88M90 102L104 88" stroke="#F4CA44" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="68" y="114" width="44" height="6" rx="3" fill="#38BDF8"/>
+              <circle cx="126" cy="52" r="16" fill="#147D73"/>
+              <path d="M119 52L124 57L134 47" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="pill-content">
+            <h2>Private &amp; Self-Updating</h2>
+            <p>
+              All blocking runs locally on your phone with zero cloud tracking, plus signature-verified in-app updates whenever a new build ships.
+            </p>
+            <a href="#download" class="pill-link">Download v1.0.0 →</a>
+          </div>
+        </article>
+      </section>
+
+      <!-- Features Grid -->
+      <section class="section" id="features">
+        <div class="section-head">
+          <p class="eyebrow">Built for Deep Work</p>
+          <h2>Everything you need to stay anchored</h2>
+        </div>
+
+        <div class="bento-grid">
+          <div class="bento-card">
+            <span class="bento-tag tag-yellow">Timer &amp; Strict Mode</span>
+            <h3>Chronograph Focus Sessions</h3>
+            <p>
+              Run 15–180 minute countdowns or open stopwatches via a foreground service. Strict Mode prevents early exits or disabling FocusAnchor in Settings.
+            </p>
+          </div>
+
+          <div class="bento-card" id="screentime">
+            <span class="bento-tag tag-teal">Second-Level Accuracy</span>
+            <h3>Real Screen Time &amp; Close ETA</h3>
+            <p>
+              Reads Android <code>UsageEvents</code> from midnight to now so you see exact foreground usage and the exact clock time an app will close (e.g. <em>Closes in 18m (at 14:30)</em>).
+            </p>
+          </div>
+
+          <div class="bento-card">
+            <span class="bento-tag tag-blue">Automated Windows</span>
+            <h3>Recurring Study Schedules</h3>
+            <p>
+              Set weekday study blocks or sleep windows that automatically lock chosen apps without starting a manual timer.
+            </p>
+          </div>
+
+          <div class="bento-card" id="updates">
+            <span class="bento-tag tag-magenta">OTA Self-Updater</span>
+            <h3>In-App Verified Updates</h3>
+            <p>
+              Point FocusAnchor at your <code>update.json</code> or GitHub Releases feed. It downloads over HTTPS, verifies the APK signing key, and installs in-app.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Android 13-17 Restricted Settings Guide -->
+      <section class="section" id="install-guide">
+        <div class="section-head">
+          <p class="eyebrow">Sideload Setup Guide</p>
+          <h2>Unlocking Android 13 – 17 Restricted Settings</h2>
+          <p class="section-sub">
+            When installing an APK from a browser, Android locks Accessibility &amp; Usage Access until you allow restricted settings once. Pick your phone brand below:
+          </p>
+        </div>
+
+        <div class="brand-tabs" role="tablist" aria-label="Phone Brand">
+          <button class="brand-tab active" data-brand="stock" role="tab" aria-selected="true">Pixel / Stock Android</button>
+          <button class="brand-tab" data-brand="samsung" role="tab" aria-selected="false">Samsung (One UI)</button>
+          <button class="brand-tab" data-brand="xiaomi" role="tab" aria-selected="false">Xiaomi / POCO (HyperOS)</button>
+          <button class="brand-tab" data-brand="oneplus" role="tab" aria-selected="false">OnePlus / Oppo / Realme</button>
+          <button class="brand-tab" data-brand="vivo" role="tab" aria-selected="false">Vivo / iQOO</button>
+        </div>
+
+        <div class="guide-box" id="guide-steps"></div>
+      </section>
+
+      <!-- Download & Integrity Section -->
+      <section class="section" id="download">
+        <div class="download-panel">
+          <div class="download-left">
+            <p class="eyebrow">Ready to Anchor</p>
+            <h2>Download FocusAnchor v1.0.0</h2>
+            <p class="section-sub">
+              Release-signed APK for Android 7.0+ (API 24 – 37). Minified with R8, <code>allowBackup="false"</code>, and zero third-party analytics SDKs.
+            </p>
+            <div class="hero-actions">
+              <a href="FocusAnchor-release.apk" download class="btn btn-yellow js-download-btn">
+                Download FocusAnchor-release.apk
+              </a>
+              <button type="button" class="btn btn-dark" id="copy-update-json">
+                Copy update.json
+              </button>
+            </div>
+          </div>
+          <div class="download-specs">
+            <div class="spec-row"><span>Package</span><code>com.focusanchor.focus_anchor</code></div>
+            <div class="spec-row"><span>Version</span><strong>1.0.0 (Build 1)</strong></div>
+            <div class="spec-row"><span>Android Support</span><strong>7.0 – 17 (API 24 – 37)</strong></div>
+            <div class="spec-row"><span>File Size</span><strong>51.2 MB</strong></div>
+            <div class="spec-row"><span>Signer CN</span><strong>CN=FocusAnchor</strong></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>FocusAnchor — 100% Local Distraction Shield</span>
+      <span>Built with Flutter &amp; Native Android Kotlin</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

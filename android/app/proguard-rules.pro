@@ -1,0 +1,2 @@
+-keep class com.focusanchor.focus_anchor.** { *; }
+-keepattributes *Annotation*

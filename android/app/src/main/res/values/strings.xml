@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FocusAnchor</string>
+    <string name="accessibility_service_description">FocusAnchor uses Accessibility only locally on your device to detect distracting apps, short-form video feeds (Shorts/Reels), and blocked websites during active focus sessions or schedules. No screen data or personal information is ever collected or transmitted.</string>
+</resources>
