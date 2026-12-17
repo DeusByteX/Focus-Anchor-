@@ -13,6 +13,7 @@ export function App() {
   const [isInteracting, setIsInteracting] = useState(false);
   const [reactionTick, setReactionTick] = useState(0);
   const [scrollVelocity, setScrollVelocity] = useState(0);
+  const [isDark, setIsDark] = useState(false);
   const resumeTimerRef = useRef<number | null>(null);
   const lastScrollY = useRef(0);
   const appRef = useRef<HTMLDivElement>(null);
@@ -88,29 +89,41 @@ export function App() {
     setReactionTick((t) => t + 1);
   }, []);
 
+  const bgStyle = isDark
+    ? `radial-gradient(circle at 50% 34%, ${personality.accent}24, transparent 52%), #070B14`
+    : personality.bgGradient;
+
   return (
     <>
       {!introDone && <LoadingIntro onComplete={() => setIntroDone(true)} />}
 
       <div
         ref={appRef}
+        className={isDark ? 'dark-theme' : ''}
         style={{
           minHeight: '100vh',
-          background: personality.bgGradient,
-          transition: 'background 1.1s ease',
+          background: bgStyle,
+          color: isDark ? '#F8FAFC' : '#1D1D1F',
+          transition: 'background 1.1s ease, color 0.3s ease',
         }}
       >
-        <Navbar personality={personality} onButtonReact={triggerButtonReact} />
+        <Navbar
+          personality={personality}
+          activeIndex={activeIndex}
+          onSelectPersonality={handleSelectPersonality}
+          onButtonReact={triggerButtonReact}
+          isDark={isDark}
+          onToggleTheme={() => setIsDark((d) => !d)}
+        />
 
         <main className="hero-entrance">
           <HeroSection
             personality={personality}
-            activeIndex={activeIndex}
-            onSelectPersonality={handleSelectPersonality}
             onUserInteract={handleUserInteract}
             onButtonReact={triggerButtonReact}
             reactionTick={reactionTick}
             scrollVelocity={scrollVelocity}
+            isDark={isDark}
           />
           <FeatureShowcase
             personality={personality}

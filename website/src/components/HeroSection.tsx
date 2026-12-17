@@ -1,319 +1,240 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { Download, ArrowDownRight, Shield, Clock, Flame, Timer } from 'lucide-react';
-import { SLIME_PERSONALITIES, SlimePersonality } from '../data/personalities';
+import { SlimePersonality } from '../data/personalities';
 import { SlimeCanvas } from './SlimeCanvas';
 
 interface HeroSectionProps {
   personality: SlimePersonality;
-  activeIndex: number;
-  onSelectPersonality: (index: number) => void;
   onUserInteract: (active: boolean) => void;
   onButtonReact: () => void;
   reactionTick: number;
   scrollVelocity: number;
+  isDark: boolean;
 }
 
 export function HeroSection({
   personality,
-  activeIndex,
-  onSelectPersonality,
   onUserInteract,
   onButtonReact,
   reactionTick,
   scrollVelocity,
+  isDark,
 }: HeroSectionProps) {
+  const muted = isDark ? '#94A3B8' : '#6E6E73';
+  const titleColor = isDark ? '#FFFFFF' : '#1D1D1F';
+
   return (
     <section
       style={{
-        maxWidth: 1180,
+        maxWidth: 1120,
         margin: '0 auto',
-        padding: '44px 24px 64px',
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-        alignItems: 'center',
-        gap: 36,
+        padding: '34px 24px 56px',
       }}
     >
-      {/* Left Hero Copy */}
-      <div>
-        <motion.div
-          key={personality.id}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            padding: '6px 14px',
-            borderRadius: 999,
-            background: personality.accentSoft,
-            border: `1px solid ${personality.accent}33`,
-            color: personality.accent,
-            fontSize: 12.5,
-            fontWeight: 700,
-            marginBottom: 18,
-          }}
-        >
-          <span
-            style={{
-              width: 8,
-              height: 8,
-              borderRadius: '50%',
-              background: personality.accent,
-            }}
-          />
-          {personality.label} • {personality.badge}
-        </motion.div>
-
-        <h1
-          style={{
-            margin: '0 0 16px',
-            fontSize: 'clamp(2.5rem, 5vw, 4.1rem)',
-            fontWeight: 800,
-            lineHeight: 1.05,
-            letterSpacing: '-0.035em',
-            color: '#1D1D1F',
-          }}
-        >
-          Stay Focused.
-          <br />
-          <span style={{ color: personality.accent, transition: 'color 0.6s ease' }}>
-            Stay Anchored.
-          </span>
-        </h1>
-
-        <p
-          style={{
-            margin: '0 0 28px',
-            fontSize: 17.5,
-            lineHeight: 1.55,
-            color: '#6E6E73',
-            maxWidth: 490,
-          }}
-        >
-          Take control of your screen time, block distractions and build a better
-          relationship with your focus.
-        </p>
-
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 28 }}>
-          <a
-            href="/FocusAnchor-release.apk"
-            download
-            onClick={onButtonReact}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 9,
-              padding: '14px 26px',
-              borderRadius: 999,
-              background: personality.accent,
-              color: '#FFFFFF',
-              fontWeight: 600,
-              fontSize: 15,
-              boxShadow: `0 10px 26px ${personality.accent}38`,
-              transition: 'background 0.5s ease',
-            }}
-          >
-            <Download size={17} />
-            Download for Android
-          </a>
-
-          <a
-            href="#features"
-            onClick={onButtonReact}
+      {/* Centered 3-Column Symmetrical Slime Stage (Matches Reference Layout) */}
+      <div className="slime-stage-grid">
+        {/* Left Stacked Cards */}
+        <div className="stage-side-col">
+          <div
             className="glass-panel"
             style={{
-              display: 'inline-flex',
+              borderRadius: 22,
+              padding: '18px 20px',
+              display: 'flex',
               alignItems: 'center',
-              gap: 8,
-              padding: '14px 24px',
-              borderRadius: 999,
-              color: '#1D1D1F',
-              fontWeight: 600,
-              fontSize: 15,
+              justifyContent: 'space-between',
+              gap: 14,
             }}
           >
-            Explore Features
-            <ArrowDownRight size={17} />
-          </a>
-        </div>
-
-        {/* Synchronized Personality Switcher */}
-        <div
-          className="glass-panel"
-          style={{
-            borderRadius: 22,
-            padding: 18,
-            maxWidth: 510,
-          }}
-        >
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
-            {SLIME_PERSONALITIES.map((p, idx) => {
-              const active = idx === activeIndex;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => {
-                    onSelectPersonality(idx);
-                    onButtonReact();
-                  }}
-                  style={{
-                    padding: '6px 12px',
-                    borderRadius: 999,
-                    border: active
-                      ? `1px solid ${p.accent}`
-                      : '1px solid rgba(0, 0, 0, 0.08)',
-                    background: active ? p.accentSoft : '#F5F5F7',
-                    color: active ? p.accent : '#6E6E73',
-                    fontSize: 12,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    transition: 'all 0.25s ease',
-                  }}
-                >
-                  {p.label.replace(' Slime', '')}
-                </button>
-              );
-            })}
-          </div>
-
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={personality.id}
-              initial={{ opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -5 }}
-              transition={{ duration: 0.25 }}
-            >
-              <div style={{ fontWeight: 700, fontSize: 15, color: '#1D1D1F', marginBottom: 4 }}>
-                {personality.featureHeading}
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12.5, color: muted, marginBottom: 6 }}>
+                <Timer size={14} color={personality.accent} />
+                Focus Session
               </div>
-              <div style={{ fontSize: 13.5, color: '#6E6E73', lineHeight: 1.5 }}>
-                {personality.featureDescription}
+              <div className="mono" style={{ fontSize: 26, fontWeight: 800, color: titleColor }}>
+                25:00
               </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </div>
-
-      {/* Right Interactive 3D Slime Stage */}
-      <div style={{ position: 'relative', height: 'min(480px, 62vh)', minHeight: 370 }}>
-        <SlimeCanvas
-          personality={personality}
-          reactionTick={reactionTick}
-          scrollVelocity={scrollVelocity}
-          onUserInteract={onUserInteract}
-          className="hero-slime-canvas"
-        />
-
-        <div
-          className="glass-panel float-chip-tl"
-          style={{
-            position: 'absolute',
-            top: 18,
-            left: 8,
-            padding: '10px 14px',
-            borderRadius: 16,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            pointerEvents: 'none',
-          }}
-        >
-          <Timer size={16} color={personality.accent} />
-          <div>
-            <div style={{ fontSize: 11, color: '#6E6E73' }}>Focus Session</div>
-            <div className="mono" style={{ fontSize: 13, fontWeight: 700, color: '#1D1D1F' }}>
-              25:00 • Strict
+            </div>
+            <div style={{ position: 'relative', width: 52, height: 52, display: 'grid', placeItems: 'center' }}>
+              <svg width="52" height="52" viewBox="0 0 52 52">
+                <circle cx="26" cy="26" r="21" fill="none" stroke={isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)'} strokeWidth="4" />
+                <circle
+                  cx="26"
+                  cy="26"
+                  r="21"
+                  fill="none"
+                  stroke={personality.accent}
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeDasharray="132"
+                  strokeDashoffset="36"
+                  transform="rotate(-90 26 26)"
+                  style={{ transition: 'stroke 0.5s ease' }}
+                />
+              </svg>
+              <span style={{ position: 'absolute', fontSize: 10, fontWeight: 700, color: titleColor }}>
+                Strict
+              </span>
             </div>
           </div>
-        </div>
 
-        <div
-          className="glass-panel float-chip-tr"
-          style={{
-            position: 'absolute',
-            top: 26,
-            right: 8,
-            padding: '10px 14px',
-            borderRadius: 16,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            pointerEvents: 'none',
-          }}
-        >
-          <Clock size={16} color="#9333EA" />
-          <div>
-            <div style={{ fontSize: 11, color: '#6E6E73' }}>Screen Time (Demo)</div>
-            <div className="mono" style={{ fontSize: 13, fontWeight: 700, color: '#1D1D1F' }}>
-              33m 54s
+          <div
+            className="glass-panel"
+            style={{
+              borderRadius: 22,
+              padding: '18px 20px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12.5, color: muted, marginBottom: 6 }}>
+              <Shield size={14} color="#22C55E" />
+              Distractions Blocked
             </div>
-          </div>
-        </div>
-
-        <div
-          className="glass-panel float-chip-bl"
-          style={{
-            position: 'absolute',
-            bottom: 24,
-            left: 10,
-            padding: '10px 14px',
-            borderRadius: 16,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            pointerEvents: 'none',
-          }}
-        >
-          <Shield size={16} color="#16A34A" />
-          <div>
-            <div style={{ fontSize: 11, color: '#6E6E73' }}>Distractions Blocked</div>
-            <div className="mono" style={{ fontSize: 13, fontWeight: 700, color: '#1D1D1F' }}>
+            <div className="mono" style={{ fontSize: 26, fontWeight: 800, color: titleColor }}>
               14 Today
             </div>
           </div>
         </div>
 
-        <div
-          className="glass-panel float-chip-br"
-          style={{
-            position: 'absolute',
-            bottom: 22,
-            right: 10,
-            padding: '10px 14px',
-            borderRadius: 16,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            pointerEvents: 'none',
-          }}
-        >
-          <Flame size={16} color="#D97706" />
-          <div>
-            <div style={{ fontSize: 11, color: '#6E6E73' }}>Focus Streak</div>
-            <div className="mono" style={{ fontSize: 13, fontWeight: 700, color: '#1D1D1F' }}>
+        {/* Center 3D Living Slime + CTA */}
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+          <div style={{ width: '100%', height: 'min(390px, 48vh)', minHeight: 300 }}>
+            <SlimeCanvas
+              personality={personality}
+              reactionTick={reactionTick}
+              scrollVelocity={scrollVelocity}
+              onUserInteract={onUserInteract}
+              className="hero-slime-canvas"
+            />
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12, marginTop: 4 }}>
+            <a
+              href="/FocusAnchor-release.apk"
+              download
+              onClick={onButtonReact}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '13px 26px',
+                borderRadius: 999,
+                background: personality.accent,
+                color: '#FFFFFF',
+                fontWeight: 700,
+                fontSize: 15,
+                boxShadow: `0 10px 28px ${personality.accent}40`,
+                transition: 'background 0.5s ease',
+              }}
+            >
+              <Download size={17} />
+              Download for Android
+            </a>
+
+            <a
+              href="#features"
+              onClick={onButtonReact}
+              className="glass-panel"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '13px 22px',
+                borderRadius: 999,
+                color: titleColor,
+                fontWeight: 600,
+                fontSize: 14.5,
+              }}
+            >
+              Explore Features
+              <ArrowDownRight size={16} />
+            </a>
+          </div>
+
+          <p style={{ margin: '10px 0 0', fontSize: 12, color: muted }}>
+            Click or drag the slime to interact
+          </p>
+        </div>
+
+        {/* Right Stacked Cards */}
+        <div className="stage-side-col">
+          <div
+            className="glass-panel"
+            style={{
+              borderRadius: 22,
+              padding: '18px 20px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12.5, color: muted, marginBottom: 6 }}>
+              <Clock size={14} color="#9333EA" />
+              Screen Time (Demo)
+            </div>
+            <div className="mono" style={{ fontSize: 26, fontWeight: 800, color: titleColor }}>
+              33m 54s
+            </div>
+          </div>
+
+          <div
+            className="glass-panel"
+            style={{
+              borderRadius: 22,
+              padding: '18px 20px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12.5, color: muted, marginBottom: 6 }}>
+              <Flame size={14} color="#D97706" />
+              Focus Streak
+            </div>
+            <div className="mono" style={{ fontSize: 26, fontWeight: 800, color: titleColor }}>
               12 Days
             </div>
           </div>
         </div>
+      </div>
 
-        <div
+      {/* Synchronized Headline & Personality Context Banner Below Stage */}
+      <div style={{ textAlign: 'center', maxWidth: 680, margin: '44px auto 0' }}>
+        <h1
           style={{
-            position: 'absolute',
-            bottom: -4,
-            left: '50%',
-            transform: 'translateX(-50%)',
-            fontSize: 11.5,
-            color: '#6E6E73',
-            pointerEvents: 'none',
-            whiteSpace: 'nowrap',
+            margin: '0 0 12px',
+            fontSize: 'clamp(2.2rem, 4.4vw, 3.5rem)',
+            fontWeight: 800,
+            lineHeight: 1.07,
+            letterSpacing: '-0.035em',
+            color: titleColor,
           }}
         >
-          Click or drag the slime to play
-        </div>
+          Stay Focused.{' '}
+          <span style={{ color: personality.accent, transition: 'color 0.6s ease' }}>
+            Stay Anchored.
+          </span>
+        </h1>
+        <p style={{ margin: '0 0 20px', fontSize: 16.5, color: muted, lineHeight: 1.55 }}>
+          Take control of your screen time, block distractions and build a better
+          relationship with your focus.
+        </p>
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={personality.id}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.25 }}
+            className="glass-panel"
+            style={{
+              display: 'inline-block',
+              padding: '12px 20px',
+              borderRadius: 18,
+            }}
+          >
+            <span style={{ fontSize: 12.5, fontWeight: 700, color: personality.accent }}>
+              {personality.label}:{' '}
+            </span>
+            <span style={{ fontSize: 13.5, color: titleColor, fontWeight: 600 }}>
+              {personality.featureHeading}
+            </span>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </section>
   );
