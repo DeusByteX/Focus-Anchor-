@@ -124,10 +124,10 @@ export function App() {
 
         <footer
           style={{
-            borderTop: '1px solid rgba(255,255,255,0.08)',
+            borderTop: '1px solid rgba(0, 0, 0, 0.08)',
             padding: '24px',
             textAlign: 'center',
-            color: '#64748B',
+            color: '#6E6E73',
             fontSize: 13,
           }}
         >

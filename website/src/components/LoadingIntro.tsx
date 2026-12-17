@@ -10,30 +10,24 @@ interface LoadingIntroProps {
 export function LoadingIntro({ onComplete }: LoadingIntroProps) {
   const [step, setStep] = useState(0);
   const [dropProgress, setDropProgress] = useState(0);
-  const [progressPct, setProgressPct] = useState(8);
+  const [progressPct, setProgressPct] = useState(10);
 
   useEffect(() => {
-    // Animate slime drop with bounce-like easing
     const dropTimer = setTimeout(() => setDropProgress(1), 120);
-
     const t1 = setTimeout(() => {
       setStep(1);
       setProgressPct(38);
-    }, 850);
+    }, 800);
     const t2 = setTimeout(() => {
       setStep(2);
-      setProgressPct(64);
-    }, 1500);
+      setProgressPct(65);
+    }, 1450);
     const t3 = setTimeout(() => {
       setStep(3);
-      setProgressPct(88);
-    }, 2150);
-    const t4 = setTimeout(() => {
-      setProgressPct(100);
-    }, 2650);
-    const doneTimer = setTimeout(() => {
-      onComplete();
-    }, 3050);
+      setProgressPct(90);
+    }, 2100);
+    const t4 = setTimeout(() => setProgressPct(100), 2600);
+    const doneTimer = setTimeout(onComplete, 2950);
 
     return () => {
       clearTimeout(dropTimer);
@@ -53,7 +47,7 @@ export function LoadingIntro({ onComplete }: LoadingIntroProps) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.45 }}
+        transition={{ duration: 0.4 }}
         style={{
           position: 'fixed',
           inset: 0,
@@ -63,11 +57,11 @@ export function LoadingIntro({ onComplete }: LoadingIntroProps) {
           alignItems: 'center',
           justifyContent: 'center',
           background: activePersonality.bgGradient,
-          transition: 'background 0.65s ease',
+          transition: 'background 0.6s ease',
           padding: 24,
         }}
       >
-        <div style={{ width: 'min(360px, 85vw)', height: 'min(320px, 45vh)' }}>
+        <div style={{ width: 'min(350px, 85vw)', height: 'min(310px, 44vh)' }}>
           <SlimeCanvas
             personality={activePersonality}
             introDropProgress={dropProgress}
@@ -76,16 +70,16 @@ export function LoadingIntro({ onComplete }: LoadingIntroProps) {
         </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35 }}
-          style={{ width: 'min(280px, 80vw)', textAlign: 'center', marginTop: 8 }}
+          transition={{ delay: 0.3 }}
+          style={{ width: 'min(260px, 80vw)', textAlign: 'center', marginTop: 8 }}
         >
           <div
             style={{
-              fontSize: 13,
+              fontSize: 12.5,
               fontWeight: 700,
-              letterSpacing: '0.12em',
+              letterSpacing: '0.08em',
               textTransform: 'uppercase',
               color: activePersonality.accent,
               marginBottom: 10,
@@ -96,9 +90,9 @@ export function LoadingIntro({ onComplete }: LoadingIntroProps) {
 
           <div
             style={{
-              height: 5,
+              height: 4,
               borderRadius: 999,
-              background: 'rgba(255,255,255,0.1)',
+              background: 'rgba(0, 0, 0, 0.08)',
               overflow: 'hidden',
             }}
           >
@@ -117,11 +111,12 @@ export function LoadingIntro({ onComplete }: LoadingIntroProps) {
             type="button"
             onClick={onComplete}
             style={{
-              marginTop: 18,
+              marginTop: 16,
               background: 'transparent',
               border: 'none',
-              color: 'rgba(255,255,255,0.55)',
+              color: '#6E6E73',
               fontSize: 12,
+              fontWeight: 600,
               cursor: 'pointer',
             }}
           >

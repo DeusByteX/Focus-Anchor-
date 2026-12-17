@@ -91,13 +91,13 @@ export function FeatureShowcase({ personality, onButtonReact }: FeatureShowcaseP
   const secsText = String(remainingSec % 60).padStart(2, '0');
 
   return (
-    <section id="features" style={{ maxWidth: 1200, margin: '0 auto', padding: '40px 24px 60px' }}>
-      <div id="how-it-works" style={{ marginBottom: 40 }}>
+    <section id="features" style={{ maxWidth: 1180, margin: '0 auto', padding: '40px 24px 60px' }}>
+      <div id="how-it-works" style={{ marginBottom: 38 }}>
         <div
           style={{
             fontSize: 12.5,
             fontWeight: 700,
-            letterSpacing: '0.12em',
+            letterSpacing: '0.08em',
             textTransform: 'uppercase',
             color: personality.accent,
             marginBottom: 8,
@@ -110,34 +110,34 @@ export function FeatureShowcase({ personality, onButtonReact }: FeatureShowcaseP
             margin: '0 0 10px',
             fontSize: 'clamp(1.9rem, 3.6vw, 2.8rem)',
             fontWeight: 800,
-            letterSpacing: '-0.025em',
+            letterSpacing: '-0.03em',
+            color: '#1D1D1F',
           }}
         >
           Built like a precision focus instrument.
         </h2>
-        <p style={{ margin: 0, color: '#94A3B8', maxWidth: 620, fontSize: 16 }}>
+        <p style={{ margin: 0, color: '#6E6E73', maxWidth: 620, fontSize: 16.5 }}>
           Every timer, blocker rule, screen-time counter, and weekly schedule runs natively on Android.
         </p>
       </div>
 
-      {/* 2x2 Interactive Feature Grid */}
       <div
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(330px, 1fr))',
-          gap: 24,
+          gap: 22,
         }}
       >
         {/* A. FOCUS TIMER */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           className="glass-panel"
-          style={{ borderRadius: 26, padding: 28 }}
+          style={{ borderRadius: 28, padding: 28 }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: '#38BDF8' }}>A. FOCUS TIMER</span>
+            <span style={{ fontSize: 12.5, fontWeight: 700, color: '#0071E3' }}>A. FOCUS TIMER</span>
             <button
               type="button"
               onClick={() => {
@@ -150,11 +150,11 @@ export function FeatureShowcase({ personality, onButtonReact }: FeatureShowcaseP
                 gap: 6,
                 padding: '5px 12px',
                 borderRadius: 999,
-                border: strictMode ? '1px solid #38BDF8' : '1px solid rgba(255,255,255,0.14)',
-                background: strictMode ? 'rgba(56,189,248,0.15)' : 'transparent',
-                color: strictMode ? '#38BDF8' : '#94A3B8',
+                border: strictMode ? '1px solid #0071E3' : '1px solid rgba(0, 0, 0, 0.12)',
+                background: strictMode ? 'rgba(0, 113, 227, 0.1)' : '#F5F5F7',
+                color: strictMode ? '#0071E3' : '#6E6E73',
                 fontSize: 12,
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
@@ -163,7 +163,6 @@ export function FeatureShowcase({ personality, onButtonReact }: FeatureShowcaseP
             </button>
           </div>
 
-          {/* 60-Tick Chronograph SVG */}
           <div style={{ display: 'flex', justifyContent: 'center', margin: '10px 0 20px' }}>
             <svg width="210" height="210" viewBox="0 0 210 210">
               {Array.from({ length: 60 }).map((_, i) => {
@@ -178,13 +177,13 @@ export function FeatureShowcase({ personality, onButtonReact }: FeatureShowcaseP
                     y1={105 + r1 * Math.sin(angle)}
                     x2={105 + r2 * Math.cos(angle)}
                     y2={105 + r2 * Math.sin(angle)}
-                    stroke={major ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.14)'}
+                    stroke={major ? 'rgba(29,29,31,0.28)' : 'rgba(29,29,31,0.1)'}
                     strokeWidth={major ? 2 : 1.2}
                     strokeLinecap="round"
                   />
                 );
               })}
-              <circle cx="105" cy="105" r="84" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="10" />
+              <circle cx="105" cy="105" r="84" fill="none" stroke="rgba(0,0,0,0.06)" strokeWidth="10" />
               <circle
                 cx="105"
                 cy="105"
@@ -198,13 +197,13 @@ export function FeatureShowcase({ personality, onButtonReact }: FeatureShowcaseP
                 transform="rotate(-90 105 105)"
                 style={{ transition: 'stroke-dashoffset 0.7s linear, stroke 0.5s ease' }}
               />
-              <text x="105" y="88" textAnchor="middle" fill="#38BDF8" fontSize="10" fontWeight="800" letterSpacing="1.6">
+              <text x="105" y="88" textAnchor="middle" fill="#0071E3" fontSize="10" fontWeight="700" letterSpacing="1.4">
                 {selectedPreset.label.toUpperCase()}
               </text>
-              <text x="105" y="120" textAnchor="middle" fill="#FFFFFF" fontSize="32" fontWeight="800" className="mono">
+              <text x="105" y="120" textAnchor="middle" fill="#1D1D1F" fontSize="32" fontWeight="700" className="mono">
                 {minsText}:{secsText}
               </text>
-              <text x="105" y="140" textAnchor="middle" fill="#94A3B8" fontSize="11">
+              <text x="105" y="140" textAnchor="middle" fill="#6E6E73" fontSize="11">
                 {strictMode ? 'Settings locked' : 'Standard mode'}
               </text>
             </svg>
@@ -225,9 +224,9 @@ export function FeatureShowcase({ personality, onButtonReact }: FeatureShowcaseP
                     flex: '1 1 45%',
                     padding: '9px 12px',
                     borderRadius: 12,
-                    border: active ? `1px solid ${personality.accent}` : '1px solid rgba(255,255,255,0.1)',
-                    background: active ? personality.accentSoft : 'rgba(255,255,255,0.03)',
-                    color: '#FFFFFF',
+                    border: active ? `1px solid ${personality.accent}` : '1px solid rgba(0, 0, 0, 0.08)',
+                    background: active ? personality.accentSoft : '#F5F5F7',
+                    color: '#1D1D1F',
                     fontSize: 12.5,
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -243,15 +242,15 @@ export function FeatureShowcase({ personality, onButtonReact }: FeatureShowcaseP
 
         {/* B. DISTRACTION SHIELD */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           className="glass-panel"
-          style={{ borderRadius: 26, padding: 28 }}
+          style={{ borderRadius: 28, padding: 28 }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: '#22C55E' }}>B. DISTRACTION SHIELD</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#22C55E', fontWeight: 700 }}>
+            <span style={{ fontSize: 12.5, fontWeight: 700, color: '#16A34A' }}>B. DISTRACTION SHIELD</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#16A34A', fontWeight: 700 }}>
               <ShieldCheck size={15} />
               {shields.filter((s) => s.enabled).length}/6 Active
             </span>
@@ -274,22 +273,22 @@ export function FeatureShowcase({ personality, onButtonReact }: FeatureShowcaseP
                   gap: 12,
                   padding: '11px 14px',
                   borderRadius: 14,
-                  background: item.enabled ? 'rgba(34, 197, 94, 0.08)' : 'rgba(255,255,255,0.02)',
+                  background: item.enabled ? 'rgba(22, 163, 74, 0.07)' : '#F5F5F7',
                   border: item.enabled
-                    ? '1px solid rgba(34, 197, 94, 0.28)'
-                    : '1px solid rgba(255,255,255,0.08)',
+                    ? '1px solid rgba(22, 163, 74, 0.25)'
+                    : '1px solid rgba(0, 0, 0, 0.07)',
                   cursor: 'pointer',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   {item.id === 'web' ? (
-                    <Globe size={17} color="#38BDF8" />
+                    <Globe size={17} color="#0071E3" />
                   ) : (
-                    <PlayCircle size={17} color={item.enabled ? '#22C55E' : '#64748B'} />
+                    <PlayCircle size={17} color={item.enabled ? '#16A34A' : '#86868B'} />
                   )}
                   <div>
-                    <div style={{ fontSize: 13.5, fontWeight: 700 }}>{item.name}</div>
-                    <div style={{ fontSize: 11.5, color: '#94A3B8' }}>{item.sub}</div>
+                    <div style={{ fontSize: 13.5, fontWeight: 600, color: '#1D1D1F' }}>{item.name}</div>
+                    <div style={{ fontSize: 11.5, color: '#6E6E73' }}>{item.sub}</div>
                   </div>
                 </div>
                 <span
@@ -298,8 +297,8 @@ export function FeatureShowcase({ personality, onButtonReact }: FeatureShowcaseP
                     borderRadius: 999,
                     fontSize: 11,
                     fontWeight: 700,
-                    background: item.enabled ? '#22C55E' : 'rgba(255,255,255,0.1)',
-                    color: item.enabled ? '#070B14' : '#CBD5E1',
+                    background: item.enabled ? '#16A34A' : 'rgba(0,0,0,0.08)',
+                    color: item.enabled ? '#FFFFFF' : '#6E6E73',
                   }}
                 >
                   {item.enabled ? 'ON' : 'OFF'}
@@ -311,31 +310,30 @@ export function FeatureShowcase({ personality, onButtonReact }: FeatureShowcaseP
 
         {/* C. REAL SCREEN TIME (DEMO) */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           className="glass-panel"
-          style={{ borderRadius: 26, padding: 28 }}
+          style={{ borderRadius: 28, padding: 28 }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: '#C084FC' }}>C. REAL SCREEN TIME</span>
+            <span style={{ fontSize: 12.5, fontWeight: 700, color: '#9333EA' }}>C. REAL SCREEN TIME</span>
             <span
               style={{
                 padding: '4px 10px',
                 borderRadius: 999,
                 fontSize: 11,
-                fontWeight: 700,
-                background: 'rgba(168, 85, 247, 0.16)',
-                color: '#D8B4FE',
-                border: '1px solid rgba(168, 85, 247, 0.35)',
+                fontWeight: 600,
+                background: 'rgba(147, 51, 234, 0.1)',
+                color: '#7E22CE',
               }}
             >
               Interactive Demo • Sample Data
             </span>
           </div>
 
-          <p style={{ margin: '0 0 14px', fontSize: 12.5, color: '#94A3B8' }}>
-            Illustration of on-device <code style={{ color: '#E2E8F0' }}>UsageEvents</code> output. Values below are sample demonstrations, not live phone data.
+          <p style={{ margin: '0 0 14px', fontSize: 12.5, color: '#6E6E73' }}>
+            Illustration of on-device <code style={{ color: '#1D1D1F', background: '#F5F5F7', padding: '1px 5px', borderRadius: 5 }}>UsageEvents</code> output. Values below are sample demonstrations, not live phone data.
           </p>
 
           <div style={{ display: 'grid', gap: 12 }}>
@@ -345,32 +343,32 @@ export function FeatureShowcase({ personality, onButtonReact }: FeatureShowcaseP
                 style={{
                   padding: 14,
                   borderRadius: 16,
-                  background: 'rgba(255,255,255,0.03)',
-                  border: '1px solid rgba(255,255,255,0.08)',
+                  background: '#F5F5F7',
+                  border: '1px solid rgba(0, 0, 0, 0.06)',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                   <div>
-                    <span style={{ fontWeight: 700, fontSize: 14 }}>{app.name}</span>{' '}
-                    <span style={{ fontSize: 11.5, color: '#94A3B8' }}>• Limit: {app.limit}</span>
+                    <span style={{ fontWeight: 700, fontSize: 14, color: '#1D1D1F' }}>{app.name}</span>{' '}
+                    <span style={{ fontSize: 11.5, color: '#6E6E73' }}>• Limit: {app.limit}</span>
                   </div>
-                  <span className="mono" style={{ fontSize: 12.5, fontWeight: 700, color: '#E2E8F0' }}>
+                  <span className="mono" style={{ fontSize: 12.5, fontWeight: 700, color: '#1D1D1F' }}>
                     {app.used}
                   </span>
                 </div>
 
-                <div style={{ height: 6, borderRadius: 999, background: 'rgba(255,255,255,0.08)', overflow: 'hidden', marginBottom: 8 }}>
+                <div style={{ height: 6, borderRadius: 999, background: 'rgba(0,0,0,0.08)', overflow: 'hidden', marginBottom: 8 }}>
                   <div
                     style={{
                       width: `${app.pct}%`,
                       height: '100%',
                       borderRadius: 999,
-                      background: app.blocked ? '#EF4444' : '#C084FC',
+                      background: app.blocked ? '#DC2626' : '#9333EA',
                     }}
                   />
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: app.blocked ? '#FCA5A5' : '#A78BFA' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: app.blocked ? '#DC2626' : '#7E22CE' }}>
                   <span>Remaining: {app.remaining}</span>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 600 }}>
                     <Clock size={12} />
@@ -384,43 +382,41 @@ export function FeatureShowcase({ personality, onButtonReact }: FeatureShowcaseP
 
         {/* D. ANALYTICS AND SCHEDULES */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           className="glass-panel"
-          style={{ borderRadius: 26, padding: 28 }}
+          style={{ borderRadius: 28, padding: 28 }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: '#F4CA44' }}>D. ANALYTICS &amp; SCHEDULES</span>
-            <BarChart3 size={16} color="#F4CA44" />
+            <span style={{ fontSize: 12.5, fontWeight: 700, color: '#B45309' }}>D. ANALYTICS &amp; SCHEDULES</span>
+            <BarChart3 size={16} color="#B45309" />
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginBottom: 18 }}>
-            <div style={{ padding: 12, borderRadius: 14, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
-              <div className="mono" style={{ fontSize: 20, fontWeight: 800, color: '#F4CA44' }}>12d</div>
-              <div style={{ fontSize: 11.5, color: '#94A3B8' }}>Focus Streak</div>
+            <div style={{ padding: 12, borderRadius: 14, background: '#F5F5F7' }}>
+              <div className="mono" style={{ fontSize: 20, fontWeight: 800, color: '#B45309' }}>12d</div>
+              <div style={{ fontSize: 11.5, color: '#6E6E73' }}>Focus Streak</div>
             </div>
-            <div style={{ padding: 12, borderRadius: 14, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
-              <div className="mono" style={{ fontSize: 20, fontWeight: 800, color: '#38BDF8' }}>28</div>
-              <div style={{ fontSize: 11.5, color: '#94A3B8' }}>Sessions</div>
+            <div style={{ padding: 12, borderRadius: 14, background: '#F5F5F7' }}>
+              <div className="mono" style={{ fontSize: 20, fontWeight: 800, color: '#0071E3' }}>28</div>
+              <div style={{ fontSize: 11.5, color: '#6E6E73' }}>Sessions</div>
             </div>
-            <div style={{ padding: 12, borderRadius: 14, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
-              <div className="mono" style={{ fontSize: 20, fontWeight: 800, color: '#22C55E' }}>64</div>
-              <div style={{ fontSize: 11.5, color: '#94A3B8' }}>Blocked</div>
+            <div style={{ padding: 12, borderRadius: 14, background: '#F5F5F7' }}>
+              <div className="mono" style={{ fontSize: 20, fontWeight: 800, color: '#16A34A' }}>64</div>
+              <div style={{ fontSize: 11.5, color: '#6E6E73' }}>Blocked</div>
             </div>
           </div>
 
-          {/* 7-Day Activity Chart */}
           <div
             style={{
               padding: 14,
               borderRadius: 16,
-              background: 'rgba(255,255,255,0.025)',
-              border: '1px solid rgba(255,255,255,0.07)',
+              background: '#F5F5F7',
               marginBottom: 14,
             }}
           >
-            <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 12 }}>7-Day Focus Activity (Demo)</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#1D1D1F', marginBottom: 12 }}>7-Day Focus Activity (Demo)</div>
             <div style={{ height: 92, display: 'flex', alignItems: 'flex-end', gap: 10 }}>
               {WEEKLY_DATA.map((d) => (
                 <div key={d.day} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', justifyContent: 'flex-end' }}>
@@ -430,23 +426,21 @@ export function FeatureShowcase({ personality, onButtonReact }: FeatureShowcaseP
                       maxWidth: 24,
                       height: `${Math.round((d.mins / 115) * 62)}px`,
                       borderRadius: 6,
-                      background: `linear-gradient(180deg, ${personality.accent}, rgba(255,255,255,0.18))`,
+                      background: `linear-gradient(180deg, ${personality.accent}, ${personality.accent}55)`,
                       transition: 'background 0.5s ease',
                     }}
                   />
-                  <span style={{ fontSize: 11, color: '#94A3B8', marginTop: 6 }}>{d.day}</span>
+                  <span style={{ fontSize: 11, color: '#6E6E73', marginTop: 6 }}>{d.day}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Weekly Schedule Example */}
           <div
             style={{
               padding: 14,
               borderRadius: 16,
-              background: 'rgba(255,255,255,0.025)',
-              border: '1px solid rgba(255,255,255,0.07)',
+              background: '#F5F5F7',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -454,13 +448,13 @@ export function FeatureShowcase({ personality, onButtonReact }: FeatureShowcaseP
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <Calendar size={17} color="#F4CA44" />
+              <Calendar size={17} color="#B45309" />
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 700 }}>Evening Study Block</div>
-                <div style={{ fontSize: 11.5, color: '#94A3B8' }}>19:00 – 21:00 • Mon – Fri</div>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#1D1D1F' }}>Evening Study Block</div>
+                <div style={{ fontSize: 11.5, color: '#6E6E73' }}>19:00 – 21:00 • Mon – Fri</div>
               </div>
             </div>
-            <span style={{ fontSize: 11.5, fontWeight: 700, color: '#22C55E' }}>Scheduled</span>
+            <span style={{ fontSize: 11.5, fontWeight: 700, color: '#16A34A' }}>Scheduled</span>
           </div>
         </motion.div>
       </div>

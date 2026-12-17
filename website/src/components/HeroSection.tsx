@@ -25,7 +25,7 @@ export function HeroSection({
   return (
     <section
       style={{
-        maxWidth: 1200,
+        maxWidth: 1180,
         margin: '0 auto',
         padding: '44px 24px 64px',
         display: 'grid',
@@ -38,9 +38,9 @@ export function HeroSection({
       <div>
         <motion.div
           key={personality.id}
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35 }}
+          transition={{ duration: 0.3 }}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -48,11 +48,11 @@ export function HeroSection({
             padding: '6px 14px',
             borderRadius: 999,
             background: personality.accentSoft,
-            border: `1px solid ${personality.accent}55`,
+            border: `1px solid ${personality.accent}33`,
             color: personality.accent,
             fontSize: 12.5,
             fontWeight: 700,
-            marginBottom: 20,
+            marginBottom: 18,
           }}
         >
           <span
@@ -68,11 +68,12 @@ export function HeroSection({
 
         <h1
           style={{
-            margin: '0 0 18px',
+            margin: '0 0 16px',
             fontSize: 'clamp(2.5rem, 5vw, 4.1rem)',
             fontWeight: 800,
-            lineHeight: 1.06,
-            letterSpacing: '-0.03em',
+            lineHeight: 1.05,
+            letterSpacing: '-0.035em',
+            color: '#1D1D1F',
           }}
         >
           Stay Focused.
@@ -85,17 +86,17 @@ export function HeroSection({
         <p
           style={{
             margin: '0 0 28px',
-            fontSize: 17,
-            lineHeight: 1.6,
-            color: '#94A3B8',
-            maxWidth: 500,
+            fontSize: 17.5,
+            lineHeight: 1.55,
+            color: '#6E6E73',
+            maxWidth: 490,
           }}
         >
           Take control of your screen time, block distractions and build a better
           relationship with your focus.
         </p>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, marginBottom: 30 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 28 }}>
           <a
             href="/FocusAnchor-release.apk"
             download
@@ -103,18 +104,18 @@ export function HeroSection({
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 10,
+              gap: 9,
               padding: '14px 26px',
               borderRadius: 999,
               background: personality.accent,
-              color: '#070B14',
-              fontWeight: 800,
+              color: '#FFFFFF',
+              fontWeight: 600,
               fontSize: 15,
-              boxShadow: `0 12px 32px ${personality.accentSoft}`,
-              transition: 'background 0.5s ease, transform 0.2s ease',
+              boxShadow: `0 10px 26px ${personality.accent}38`,
+              transition: 'background 0.5s ease',
             }}
           >
-            <Download size={18} />
+            <Download size={17} />
             Download for Android
           </a>
 
@@ -128,8 +129,8 @@ export function HeroSection({
               gap: 8,
               padding: '14px 24px',
               borderRadius: 999,
-              color: '#FFFFFF',
-              fontWeight: 700,
+              color: '#1D1D1F',
+              fontWeight: 600,
               fontSize: 15,
             }}
           >
@@ -138,13 +139,13 @@ export function HeroSection({
           </a>
         </div>
 
-        {/* Synchronized Personality Switcher + Live Feature Context */}
+        {/* Synchronized Personality Switcher */}
         <div
           className="glass-panel"
           style={{
-            borderRadius: 20,
+            borderRadius: 22,
             padding: 18,
-            maxWidth: 520,
+            maxWidth: 510,
           }}
         >
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
@@ -163,11 +164,11 @@ export function HeroSection({
                     borderRadius: 999,
                     border: active
                       ? `1px solid ${p.accent}`
-                      : '1px solid rgba(255,255,255,0.1)',
-                    background: active ? p.accentSoft : 'transparent',
-                    color: active ? p.accent : '#94A3B8',
+                      : '1px solid rgba(0, 0, 0, 0.08)',
+                    background: active ? p.accentSoft : '#F5F5F7',
+                    color: active ? p.accent : '#6E6E73',
                     fontSize: 12,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer',
                     transition: 'all 0.25s ease',
                   }}
@@ -181,15 +182,15 @@ export function HeroSection({
           <AnimatePresence mode="wait">
             <motion.div
               key={personality.id}
-              initial={{ opacity: 0, y: 6 }}
+              initial={{ opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
+              exit={{ opacity: 0, y: -5 }}
               transition={{ duration: 0.25 }}
             >
-              <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 4 }}>
+              <div style={{ fontWeight: 700, fontSize: 15, color: '#1D1D1F', marginBottom: 4 }}>
                 {personality.featureHeading}
               </div>
-              <div style={{ fontSize: 13, color: '#94A3B8', lineHeight: 1.5 }}>
+              <div style={{ fontSize: 13.5, color: '#6E6E73', lineHeight: 1.5 }}>
                 {personality.featureDescription}
               </div>
             </motion.div>
@@ -197,7 +198,7 @@ export function HeroSection({
         </div>
       </div>
 
-      {/* Right Interactive 3D Slime Stage + Floating UI Chips */}
+      {/* Right Interactive 3D Slime Stage */}
       <div style={{ position: 'relative', height: 'min(480px, 62vh)', minHeight: 370 }}>
         <SlimeCanvas
           personality={personality}
@@ -207,7 +208,6 @@ export function HeroSection({
           className="hero-slime-canvas"
         />
 
-        {/* Floating UI Pills (pointer-events: none so they never block dragging the slime) */}
         <div
           className="glass-panel float-chip-tl"
           style={{
@@ -224,8 +224,8 @@ export function HeroSection({
         >
           <Timer size={16} color={personality.accent} />
           <div>
-            <div style={{ fontSize: 11, color: '#94A3B8' }}>Focus Session</div>
-            <div className="mono" style={{ fontSize: 13, fontWeight: 700 }}>
+            <div style={{ fontSize: 11, color: '#6E6E73' }}>Focus Session</div>
+            <div className="mono" style={{ fontSize: 13, fontWeight: 700, color: '#1D1D1F' }}>
               25:00 • Strict
             </div>
           </div>
@@ -245,10 +245,10 @@ export function HeroSection({
             pointerEvents: 'none',
           }}
         >
-          <Clock size={16} color="#C084FC" />
+          <Clock size={16} color="#9333EA" />
           <div>
-            <div style={{ fontSize: 11, color: '#94A3B8' }}>Screen Time (Demo)</div>
-            <div className="mono" style={{ fontSize: 13, fontWeight: 700 }}>
+            <div style={{ fontSize: 11, color: '#6E6E73' }}>Screen Time (Demo)</div>
+            <div className="mono" style={{ fontSize: 13, fontWeight: 700, color: '#1D1D1F' }}>
               33m 54s
             </div>
           </div>
@@ -268,10 +268,10 @@ export function HeroSection({
             pointerEvents: 'none',
           }}
         >
-          <Shield size={16} color="#22C55E" />
+          <Shield size={16} color="#16A34A" />
           <div>
-            <div style={{ fontSize: 11, color: '#94A3B8' }}>Distractions Blocked</div>
-            <div className="mono" style={{ fontSize: 13, fontWeight: 700 }}>
+            <div style={{ fontSize: 11, color: '#6E6E73' }}>Distractions Blocked</div>
+            <div className="mono" style={{ fontSize: 13, fontWeight: 700, color: '#1D1D1F' }}>
               14 Today
             </div>
           </div>
@@ -291,10 +291,10 @@ export function HeroSection({
             pointerEvents: 'none',
           }}
         >
-          <Flame size={16} color="#F4CA44" />
+          <Flame size={16} color="#D97706" />
           <div>
-            <div style={{ fontSize: 11, color: '#94A3B8' }}>Focus Streak</div>
-            <div className="mono" style={{ fontSize: 13, fontWeight: 700 }}>
+            <div style={{ fontSize: 11, color: '#6E6E73' }}>Focus Streak</div>
+            <div className="mono" style={{ fontSize: 13, fontWeight: 700, color: '#1D1D1F' }}>
               12 Days
             </div>
           </div>
@@ -307,7 +307,7 @@ export function HeroSection({
             left: '50%',
             transform: 'translateX(-50%)',
             fontSize: 11.5,
-            color: '#64748B',
+            color: '#6E6E73',
             pointerEvents: 'none',
             whiteSpace: 'nowrap',
           }}
