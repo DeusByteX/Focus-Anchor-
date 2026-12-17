@@ -11,25 +11,15 @@ class UpdateSheet extends StatefulWidget {
 }
 
 class _UpdateSheetState extends State<UpdateSheet> {
-  late final TextEditingController _urlCtrl;
-
   @override
   void initState() {
     super.initState();
-    _urlCtrl = TextEditingController(text: widget.controller.updateFeedUrl);
     if (widget.controller.availableUpdate == null &&
-        !widget.controller.isCheckingUpdate &&
-        widget.controller.updateFeedUrl.isNotEmpty) {
+        !widget.controller.isCheckingUpdate) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) widget.controller.checkForUpdates();
       });
     }
-  }
-
-  @override
-  void dispose() {
-    _urlCtrl.dispose();
-    super.dispose();
   }
 
   @override
@@ -46,12 +36,7 @@ class _UpdateSheetState extends State<UpdateSheet> {
 
         return SafeArea(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              12,
-              20,
-              24 + MediaQuery.of(context).viewInsets.bottom,
-            ),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -79,7 +64,20 @@ class _UpdateSheetState extends State<UpdateSheet> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  if (info?.hasUpdate == true)
+                  if (c.isCheckingUpdate)
+                    const Card(
+                      child: ListTile(
+                        leading: SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(strokeWidth: 2.5),
+                        ),
+                        title: Text('Checking for updates...'),
+                        subtitle: Text('Connecting to FocusAnchor update service',
+                            style: TextStyle(fontSize: 12)),
+                      ),
+                    )
+                  else if (info?.hasUpdate == true)
                     Card(
                       child: Padding(
                         padding: const EdgeInsets.all(16),
@@ -138,14 +136,16 @@ class _UpdateSheetState extends State<UpdateSheet> {
                   else if (info?.error != null)
                     Card(
                       child: ListTile(
-                        leading: Icon(Icons.error_outline_rounded,
+                        leading: Icon(Icons.cloud_off_rounded,
                             color: scheme.error),
-                        title: const Text('Update check failed'),
-                        subtitle: Text(info!.error!,
-                            style: const TextStyle(fontSize: 12)),
+                        title: const Text('Unable to check for updates'),
+                        subtitle: const Text(
+                          'Check your internet connection or try again in a moment.',
+                          style: TextStyle(fontSize: 12),
+                        ),
                       ),
                     )
-                  else if (info != null && !info.needsFeedUrl)
+                  else
                     Card(
                       child: ListTile(
                         leading: Icon(Icons.check_circle_rounded,
@@ -166,52 +166,14 @@ class _UpdateSheetState extends State<UpdateSheet> {
                       ),
                     ),
                   const SizedBox(height: 14),
-                  Text(
-                    'Update Source URL (HTTPS)',
-                    style: Theme.of(context)
-                        .textTheme
-                        .labelLarge
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Point to your public Vercel update.json (e.g. https://your-site.vercel.app/update.json) or a public GitHub Releases URL.',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: _urlCtrl,
-                    decoration: const InputDecoration(
-                      hintText:
-                          'https://api.github.com/repos/user/repo/releases/latest',
-                      isDense: true,
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.tonalIcon(
+                      onPressed:
+                          c.isCheckingUpdate ? null : () => c.checkForUpdates(),
+                      icon: const Icon(Icons.sync_rounded),
+                      label: const Text('Check for Updates'),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton.tonalIcon(
-                          onPressed: c.isCheckingUpdate
-                              ? null
-                              : () async {
-                                  await c.setUpdateFeedUrl(_urlCtrl.text);
-                                  await c.checkForUpdates(
-                                    overrideUrl: _urlCtrl.text,
-                                  );
-                                },
-                          icon: c.isCheckingUpdate
-                              ? const SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child:
-                                      CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : const Icon(Icons.sync_rounded),
-                          label: const Text('Save & Check for Update'),
-                        ),
-                      ),
-                    ],
                   ),
                 ],
               ),

@@ -64,67 +64,72 @@ object AppUpdater {
         feedUrl: String,
         callback: (Map<String, Any?>) -> Unit
     ) {
-        val trimmed = feedUrl.trim()
-        if (!trimmed.startsWith("https://", ignoreCase = true)) {
-            mainHandler.post {
-                callback(mapOf("error" to "Update URL must use https://"))
-            }
-            return
+        val candidates = if (feedUrl.isNotBlank() &&
+            !FocusPrefs.FALLBACK_UPDATE_FEED_URLS.contains(feedUrl.trim())
+        ) {
+            listOf(feedUrl.trim()) + FocusPrefs.FALLBACK_UPDATE_FEED_URLS
+        } else {
+            FocusPrefs.FALLBACK_UPDATE_FEED_URLS
         }
 
         executor.execute {
-            try {
-                val conn = (URL(trimmed).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 10000
-                    readTimeout = 10000
-                    setRequestProperty("Accept", "application/json")
-                    setRequestProperty("User-Agent", "FocusAnchor-Updater")
-                }
-                val code = conn.responseCode
-                if (code !in 200..299) {
+            var lastError = "Update check failed"
+            for (candidate in candidates) {
+                val trimmed = candidate.trim()
+                if (!trimmed.startsWith("https://", ignoreCase = true)) continue
+                try {
+                    val conn = (URL(trimmed).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 8000
+                        readTimeout = 8000
+                        setRequestProperty("Accept", "application/json")
+                        setRequestProperty("User-Agent", "FocusAnchor-Updater")
+                    }
+                    val code = conn.responseCode
+                    if (code !in 200..299) {
+                        lastError = "Server returned HTTP $code"
+                        continue
+                    }
+                    val body = conn.inputStream.bufferedReader().use { it.readText() }
+                    val json = JSONObject(body)
+
+                    val (currentCode, currentName) = getInstalledVersion(context)
+                    val parsed = parseManifest(json, currentCode)
+                    val latestCode = parsed.first
+                    val latestName = parsed.second
+                    val rawApkUrl = parsed.third
+                    val apkUrl = if (rawApkUrl.isNotBlank() &&
+                        !rawApkUrl.startsWith("http://", ignoreCase = true) &&
+                        !rawApkUrl.startsWith("https://", ignoreCase = true)
+                    ) {
+                        URL(URL(trimmed), rawApkUrl).toString()
+                    } else {
+                        rawApkUrl
+                    }
+                    val notes = parsed.fourth
+
+                    val hasUpdate = apkUrl.startsWith("https://", ignoreCase = true) &&
+                        (latestCode > currentCode || isNewerSemver(latestName, currentName))
+
                     mainHandler.post {
-                        callback(mapOf("error" to "Server returned HTTP $code"))
+                        callback(
+                            mapOf(
+                                "hasUpdate" to hasUpdate,
+                                "currentVersionCode" to currentCode,
+                                "currentVersionName" to currentName,
+                                "latestVersionCode" to latestCode,
+                                "latestVersionName" to latestName,
+                                "apkUrl" to apkUrl,
+                                "notes" to notes
+                            )
+                        )
                     }
                     return@execute
+                } catch (e: Exception) {
+                    lastError = e.message ?: "Update check failed"
                 }
-                val body = conn.inputStream.bufferedReader().use { it.readText() }
-                val json = JSONObject(body)
-
-                val (currentCode, currentName) = getInstalledVersion(context)
-                val parsed = parseManifest(json, currentCode)
-                val latestCode = parsed.first
-                val latestName = parsed.second
-                val rawApkUrl = parsed.third
-                val apkUrl = if (rawApkUrl.isNotBlank() &&
-                    !rawApkUrl.startsWith("http://", ignoreCase = true) &&
-                    !rawApkUrl.startsWith("https://", ignoreCase = true)
-                ) {
-                    URL(URL(trimmed), rawApkUrl).toString()
-                } else {
-                    rawApkUrl
-                }
-                val notes = parsed.fourth
-
-                val hasUpdate = apkUrl.startsWith("https://", ignoreCase = true) &&
-                    (latestCode > currentCode || isNewerSemver(latestName, currentName))
-
-                mainHandler.post {
-                    callback(
-                        mapOf(
-                            "hasUpdate" to hasUpdate,
-                            "currentVersionCode" to currentCode,
-                            "currentVersionName" to currentName,
-                            "latestVersionCode" to latestCode,
-                            "latestVersionName" to latestName,
-                            "apkUrl" to apkUrl,
-                            "notes" to notes
-                        )
-                    )
-                }
-            } catch (e: Exception) {
-                mainHandler.post {
-                    callback(mapOf("error" to (e.message ?: "Update check failed")))
-                }
+            }
+            mainHandler.post {
+                callback(mapOf("error" to lastError))
             }
         }
     }

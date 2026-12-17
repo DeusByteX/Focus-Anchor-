@@ -24,7 +24,12 @@ object FocusPrefs {
     private const val KEY_THEME_ID = "theme_id"
     private const val KEY_UPDATE_FEED_URL = "update_feed_url"
     private const val DEFAULT_UPDATE_FEED_URL =
+        "https://focus-anchor.vercel.app/update.json"
+
+    val FALLBACK_UPDATE_FEED_URLS = listOf(
+        "https://focus-anchor.vercel.app/update.json",
         "https://raw.githubusercontent.com/DeusByteX/Focus-Anchor-/main/website/update.json"
+    )
 
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

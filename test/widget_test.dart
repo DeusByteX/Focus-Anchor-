@@ -183,11 +183,15 @@ void main() {
       contains('Closes in 18m 0s'),
     );
 
-    // Verify in-app update check
-    final update = await controller.checkForUpdates(
-      overrideUrl: 'https://example.com/update.json',
-    );
+    // Verify in-app update check & UpdateSheet hides backend URL
+    final update = await controller.checkForUpdates();
     expect(update.hasUpdate, isTrue);
     expect(update.latestVersionName, '1.0.1');
+
+    await tester.tap(find.byTooltip('App Updates'));
+    await tester.pumpAndSettle();
+    expect(find.text('Update Available: v1.0.1'), findsOneWidget);
+    expect(find.text('Update & Install Now'), findsOneWidget);
+    expect(find.textContaining('Update Source URL'), findsNothing);
   });
 }
