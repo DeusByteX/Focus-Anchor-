@@ -76,6 +76,16 @@ export function SlimeCanvas({
 }: SlimeCanvasProps) {
   const [webglSupported, setWebglSupported] = useState(true);
   const [isSplit, setIsSplit] = useState(false);
+  const [isMerging, setIsMerging] = useState(false);
+
+  const handleMerge = () => {
+    if (isMerging) return;
+    setIsMerging(true);
+    window.setTimeout(() => {
+      setIsSplit(false);
+      setIsMerging(false);
+    }, 340);
+  };
 
   useEffect(() => {
     setWebglSupported(checkWebGL());
@@ -83,18 +93,21 @@ export function SlimeCanvas({
 
   if (!webglSupported) {
     return (
-      <div className={className}>
+      <div className={className} style={{ width: '100%', height: '100%' }}>
         <FallbackSlime personality={personality} />
       </div>
     );
   }
 
   return (
-    <div className={className} style={{ position: 'relative', touchAction: 'pan-y' }}>
+    <div
+      className={className}
+      style={{ position: 'relative', width: '100%', height: '100%', touchAction: 'pan-y' }}
+    >
       <WebGLErrorBoundary fallback={<FallbackSlime personality={personality} />}>
         <Canvas
           dpr={[1, 1.75]}
-          camera={{ position: [0, 0.28, 4.3], fov: 42 }}
+          camera={{ position: [0, 0.16, 4.6], fov: 42 }}
           gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         >
           <ambientLight intensity={0.65} />
@@ -113,33 +126,38 @@ export function SlimeCanvas({
               scrollVelocity={scrollVelocity}
               onUserInteract={onUserInteract}
               isSplit={isSplit}
-              onSplit={() => setIsSplit(true)}
+              isMerging={isMerging}
+              onSplit={() => {
+                setIsMerging(false);
+                setIsSplit(true);
+              }}
             />
             <ContactShadows
               position={[0, -1.28, 0]}
-              opacity={0.44}
-              scale={5.5}
-              blur={2.4}
-              far={2.4}
+              opacity={0.3}
+              scale={14}
+              blur={2.8}
+              far={2.6}
               color={personality.coreColor}
             />
           </Suspense>
         </Canvas>
       </WebGLErrorBoundary>
 
-      {isSplit && (
+      {isSplit && !isMerging && (
         <button
           type="button"
-          onClick={() => setIsSplit(false)}
+          onClick={handleMerge}
           className="glass-panel"
           style={{
             position: 'absolute',
-            bottom: 8,
+            bottom: 132,
             left: '50%',
             transform: 'translateX(-50%)',
-            padding: '6px 14px',
+            zIndex: 20,
+            padding: '7px 16px',
             borderRadius: 999,
-            fontSize: 12,
+            fontSize: 12.5,
             fontWeight: 700,
             color: personality.accent,
             cursor: 'pointer',

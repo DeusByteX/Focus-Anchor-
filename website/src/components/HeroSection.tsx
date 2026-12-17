@@ -25,18 +25,18 @@ export function HeroSection({
   return (
     <section
       style={{
-        minHeight: 'calc(100vh - 82px)',
-        maxWidth: 1120,
-        margin: '0 auto',
-        padding: '16px 24px 36px',
+        position: 'relative',
+        width: '100%',
+        minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: 'center',
+        justifyContent: 'flex-end',
         textAlign: 'center',
+        overflow: 'hidden',
       }}
     >
-      <div style={{ width: 'min(520px, 92vw)', height: 'min(460px, 58vh)', minHeight: 320 }}>
+      <div style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
         <SlimeCanvas
           personality={personality}
           reactionTick={reactionTick}
@@ -46,52 +46,69 @@ export function HeroSection({
         />
       </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12, marginTop: 10 }}>
-        <a
-          href="/FocusAnchor-release.apk"
-          download
-          onClick={onButtonReact}
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 10,
+          padding: '0 24px 40px',
+          pointerEvents: 'none',
+        }}
+      >
+        <div
           style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            padding: '13px 26px',
-            borderRadius: 999,
-            background: personality.accent,
-            color: '#FFFFFF',
-            fontWeight: 700,
-            fontSize: 15,
-            boxShadow: `0 10px 28px ${personality.accent}40`,
-            transition: 'background 0.5s ease',
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'center',
+            gap: 12,
+            pointerEvents: 'auto',
           }}
         >
-          <Download size={17} />
-          Download for Android
-        </a>
+          <a
+            href="/FocusAnchor-release.apk"
+            download
+            onClick={onButtonReact}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '13px 26px',
+              borderRadius: 999,
+              background: personality.accent,
+              color: '#FFFFFF',
+              fontWeight: 700,
+              fontSize: 15,
+              boxShadow: `0 10px 28px ${personality.accent}40`,
+              transition: 'background 0.5s ease',
+            }}
+          >
+            <Download size={17} />
+            Download for Android
+          </a>
 
-        <a
-          href="#features"
-          onClick={onButtonReact}
-          className="glass-panel"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            padding: '13px 22px',
-            borderRadius: 999,
-            color: titleColor,
-            fontWeight: 600,
-            fontSize: 14.5,
-          }}
-        >
-          Explore Features
-          <ArrowDownRight size={16} />
-        </a>
+          <a
+            href="#features"
+            onClick={onButtonReact}
+            className="glass-panel"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '13px 22px',
+              borderRadius: 999,
+              color: titleColor,
+              fontWeight: 600,
+              fontSize: 14.5,
+            }}
+          >
+            Explore Features
+            <ArrowDownRight size={16} />
+          </a>
+        </div>
+
+        <p style={{ margin: '12px 0 0', fontSize: 12.5, color: muted }}>
+          Click or drag the slime to interact
+        </p>
       </div>
-
-      <p style={{ margin: '12px 0 0', fontSize: 12.5, color: muted }}>
-        Click or drag the slime to interact
-      </p>
     </section>
   );
 }

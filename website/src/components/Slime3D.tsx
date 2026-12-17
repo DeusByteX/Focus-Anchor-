@@ -11,6 +11,7 @@ interface Slime3DProps {
   scrollVelocity?: number;
   onUserInteract?: (active: boolean) => void;
   isSplit?: boolean;
+  isMerging?: boolean;
   onSplit?: () => void;
 }
 
@@ -33,6 +34,8 @@ interface SingleSlimeProps {
   onSplit?: () => void;
   onUserInteract?: (active: boolean) => void;
   initialPopImpulse?: number;
+  initialScale?: number;
+  initialDragX?: number;
 }
 
 function SingleSlime({
@@ -46,6 +49,8 @@ function SingleSlime({
   onSplit,
   onUserInteract,
   initialPopImpulse = 0,
+  initialScale,
+  initialDragX = 0,
 }: SingleSlimeProps) {
   const rootRef = useRef<THREE.Group>(null);
   const faceRef = useRef<THREE.Group>(null);
@@ -59,16 +64,17 @@ function SingleSlime({
   const [hovered, setHovered] = useState(false);
   const isDragging = useRef(false);
   const dragStartScreen = useRef({ x: 0, y: 0 });
-  const dragTarget = useRef(new THREE.Vector2());
-  const dragCurrent = useRef(new THREE.Vector2());
+  const dragTarget = useRef(new THREE.Vector2(0, 0));
+  const dragCurrent = useRef(new THREE.Vector2(initialDragX, 0));
   const splitTriggered = useRef(false);
 
   const squashVel = useRef(initialPopImpulse);
   const squashPos = useRef(0);
   const hopVel = useRef(initialPopImpulse * 0.6);
   const hopPos = useRef(0);
-  const posX = useRef(0);
-  const scaleCurrent = useRef(baseScale);
+  const posX = useRef(baseX * 0.14);
+  const posXVel = useRef(0);
+  const scaleCurrent = useRef(initialScale ?? baseScale);
   const blinkTimer = useRef(2.2 + Math.random() * 1.5);
   const blinkAmount = useRef(0);
 
@@ -288,8 +294,10 @@ function SingleSlime({
     shaderUniforms.uDrag.value.copy(dragCurrent.current);
 
     if (rootRef.current) {
-      posX.current = THREE.MathUtils.lerp(posX.current, baseX, dt * 7);
-      scaleCurrent.current = THREE.MathUtils.lerp(scaleCurrent.current, baseScale, dt * 7);
+      // Smooth spring for horizontal split/merge glide
+      posXVel.current += ((baseX - posX.current) * 85 - posXVel.current * 14) * dt;
+      posX.current += posXVel.current * dt;
+      scaleCurrent.current = THREE.MathUtils.lerp(scaleCurrent.current, baseScale, dt * 8);
       rootRef.current.position.x = posX.current;
       rootRef.current.scale.setScalar(scaleCurrent.current);
 
@@ -537,16 +545,17 @@ export function Slime3D({
   scrollVelocity = 0,
   onUserInteract,
   isSplit = false,
+  isMerging = false,
   onSplit,
 }: Slime3DProps) {
   return (
     <>
       <Sparkles
-        count={36}
-        scale={4.8}
+        count={42}
+        scale={8.2}
         size={2.2}
         speed={0.4}
-        opacity={0.58}
+        opacity={0.55}
         color={personality.particleColor}
       />
 
@@ -555,25 +564,29 @@ export function Slime3D({
           <>
             <SingleSlime
               personality={personality}
-              baseX={-0.96}
-              baseScale={0.72}
+              baseX={isMerging ? 0 : -1.04}
+              baseScale={isMerging ? 0.96 : 0.72}
+              initialScale={0.94}
+              initialDragX={0.7}
               introDropProgress={introDropProgress}
               reactionTick={reactionTick}
               scrollVelocity={scrollVelocity}
               canSplit={false}
               onUserInteract={onUserInteract}
-              initialPopImpulse={3.4}
+              initialPopImpulse={3.0}
             />
             <SingleSlime
               personality={personality}
-              baseX={0.96}
-              baseScale={0.72}
+              baseX={isMerging ? 0 : 1.04}
+              baseScale={isMerging ? 0.96 : 0.72}
+              initialScale={0.94}
+              initialDragX={-0.7}
               introDropProgress={introDropProgress}
               reactionTick={reactionTick}
               scrollVelocity={scrollVelocity}
               canSplit={false}
               onUserInteract={onUserInteract}
-              initialPopImpulse={3.4}
+              initialPopImpulse={3.0}
             />
           </>
         ) : (
@@ -581,6 +594,7 @@ export function Slime3D({
             personality={personality}
             baseX={0}
             baseScale={1}
+            initialScale={0.96}
             introDropProgress={introDropProgress}
             reactionTick={reactionTick}
             scrollVelocity={scrollVelocity}
