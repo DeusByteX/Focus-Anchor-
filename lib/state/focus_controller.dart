@@ -89,6 +89,8 @@ class FocusController extends ChangeNotifier {
       if (permissions.usageStats) {
         todayUsageSeconds = await _bridge.getUsageStatsToday();
       }
+      final ver = await _bridge.getAppVersion();
+      canInstallPackages = ver['canInstallPackages'] != false;
       notifyListeners();
     } catch (_) {}
   }

@@ -23,6 +23,8 @@ object FocusPrefs {
     private const val KEY_HISTORY = "session_history"
     private const val KEY_THEME_ID = "theme_id"
     private const val KEY_UPDATE_FEED_URL = "update_feed_url"
+    private const val DEFAULT_UPDATE_FEED_URL =
+        "https://raw.githubusercontent.com/DeusByteX/Focus-Anchor-/main/website/update.json"
 
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -203,8 +205,10 @@ object FocusPrefs {
         prefs(context).edit().putString(KEY_THEME_ID, themeId).apply()
     }
 
-    fun getUpdateFeedUrl(context: Context): String =
-        prefs(context).getString(KEY_UPDATE_FEED_URL, "") ?: ""
+    fun getUpdateFeedUrl(context: Context): String {
+        val saved = prefs(context).getString(KEY_UPDATE_FEED_URL, null)
+        return if (saved.isNullOrBlank()) DEFAULT_UPDATE_FEED_URL else saved
+    }
 
     fun setUpdateFeedUrl(context: Context, url: String) {
         prefs(context).edit().putString(KEY_UPDATE_FEED_URL, url.trim()).apply()

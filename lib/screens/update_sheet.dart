@@ -17,6 +17,13 @@ class _UpdateSheetState extends State<UpdateSheet> {
   void initState() {
     super.initState();
     _urlCtrl = TextEditingController(text: widget.controller.updateFeedUrl);
+    if (widget.controller.availableUpdate == null &&
+        !widget.controller.isCheckingUpdate &&
+        widget.controller.updateFeedUrl.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.controller.checkForUpdates();
+      });
+    }
   }
 
   @override
