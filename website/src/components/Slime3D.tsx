@@ -344,35 +344,19 @@ export function Slime3D({
 
           {/* Cute Kawaii Face */}
           <group ref={faceRef} position={[0, -0.02, 1.05]}>
-            {/* Left Glossy Eye + Dual Catchlights */}
+            {/* Left Eye */}
             <group ref={leftEyeRef} position={[-0.31, 0.1, 0]}>
               <mesh>
                 <sphereGeometry args={[0.115, 24, 24]} />
-                <meshStandardMaterial color="#05070B" roughness={0.05} metalness={0.1} />
-              </mesh>
-              <mesh position={[-0.032, 0.044, 0.095]}>
-                <sphereGeometry args={[0.036, 12, 12]} />
-                <meshBasicMaterial color="#FFFFFF" />
-              </mesh>
-              <mesh position={[0.035, -0.032, 0.095]}>
-                <sphereGeometry args={[0.016, 10, 10]} />
-                <meshBasicMaterial color="#FFFFFF" />
+                <meshBasicMaterial color="#05070B" />
               </mesh>
             </group>
 
-            {/* Right Glossy Eye + Dual Catchlights */}
+            {/* Right Eye */}
             <group ref={rightEyeRef} position={[0.31, 0.1, 0]}>
               <mesh>
                 <sphereGeometry args={[0.115, 24, 24]} />
-                <meshStandardMaterial color="#05070B" roughness={0.05} metalness={0.1} />
-              </mesh>
-              <mesh position={[-0.032, 0.044, 0.095]}>
-                <sphereGeometry args={[0.036, 12, 12]} />
-                <meshBasicMaterial color="#FFFFFF" />
-              </mesh>
-              <mesh position={[0.035, -0.032, 0.095]}>
-                <sphereGeometry args={[0.016, 10, 10]} />
-                <meshBasicMaterial color="#FFFFFF" />
+                <meshBasicMaterial color="#05070B" />
               </mesh>
             </group>
 
@@ -388,7 +372,7 @@ export function Slime3D({
 
             {/* Cute Curved Smile */}
             <mesh ref={mouthRef} geometry={mouthGeo} position={[0, -0.05, 0.05]}>
-              <meshStandardMaterial color="#070B14" roughness={0.18} />
+              <meshBasicMaterial color="#070B14" />
             </mesh>
           </group>
         </group>
