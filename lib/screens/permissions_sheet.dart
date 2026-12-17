@@ -146,6 +146,26 @@ class _PermissionsSheetState extends State<PermissionsSheet> {
                     granted: p.notifications,
                     onTap: controller.requestNotificationPermission,
                   ),
+                  if (p.accessibility) ...[
+                    const SizedBox(height: 8),
+                    Card(
+                      child: ListTile(
+                        leading: Icon(Icons.account_balance_wallet_outlined,
+                            color: scheme.primary),
+                        title: const Text('UPI / Banking Payment Notice',
+                            style: TextStyle(
+                                fontWeight: FontWeight.w600, fontSize: 13.5)),
+                        subtitle: const Text(
+                          'Payment apps (GPay, PhonePe, Paytm) block transactions whenever a sideloaded Accessibility Service is active. Toggle Accessibility OFF while paying, then turn it back ON.',
+                          style: TextStyle(fontSize: 11.5),
+                        ),
+                        trailing: TextButton(
+                          onPressed: controller.openAccessibilitySettings,
+                          child: const Text('Toggle'),
+                        ),
+                      ),
+                    ),
+                  ],
                   if (!p.accessibility || !p.usageStats) ...[
                     const SizedBox(height: 12),
                     Container(

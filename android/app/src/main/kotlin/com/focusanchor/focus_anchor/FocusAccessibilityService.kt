@@ -16,6 +16,20 @@ class FocusAccessibilityService : AccessibilityService() {
     private val handler = Handler(Looper.getMainLooper())
     private var lastBlockTimestamp = 0L
 
+    private val paymentAndSystemSafeList = setOf(
+        "com.android.systemui",
+        "com.google.android.apps.nbu.paisa.user", // Google Pay
+        "com.phonepe.app", // PhonePe
+        "net.one97.paytm", // Paytm
+        "in.org.npci.upiapp", // BHIM
+        "com.amazon.mShop.android.shopping", // Amazon Pay
+        "com.dreamplug.androidapp", // CRED
+        "com.sbi.lotusintouch", // YONO SBI
+        "com.snapwork.hdfc", // HDFC
+        "com.csam.icici.bank.imobile", // iMobile
+        "com.axis.mobile" // Axis Mobile
+    )
+
     private val browserPackages = setOf(
         "com.android.chrome",
         "org.mozilla.firefox",
@@ -27,7 +41,7 @@ class FocusAccessibilityService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val pkg = event?.packageName?.toString() ?: return
-        if (pkg == packageName || pkg == "com.android.systemui") return
+        if (pkg == packageName || paymentAndSystemSafeList.contains(pkg)) return
 
         val now = System.currentTimeMillis()
         if (now - lastBlockTimestamp < 900L) return
