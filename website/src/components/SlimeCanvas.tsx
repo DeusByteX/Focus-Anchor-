@@ -84,7 +84,7 @@ export function SlimeCanvas({
     window.setTimeout(() => {
       setIsSplit(false);
       setIsMerging(false);
-    }, 340);
+    }, 420);
   };
 
   useEffect(() => {

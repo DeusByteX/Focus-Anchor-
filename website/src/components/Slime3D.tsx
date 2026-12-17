@@ -23,6 +23,199 @@ const BUBBLES = [
   { pos: [0.18, -0.4, 0.52] as [number, number, number], r: 0.03, speed: 1.5 },
 ];
 
+const DROPLET_SEEDS = [
+  { vx: -0.9, vy: 1.4, vz: 0.25, r: 0.065, x0: -0.08 },
+  { vx: 0.85, vy: 1.5, vz: 0.2, r: 0.06, x0: 0.08 },
+  { vx: -0.35, vy: 1.9, vz: 0.35, r: 0.045, x0: -0.02 },
+  { vx: 0.32, vy: 1.85, vz: 0.3, r: 0.048, x0: 0.02 },
+  { vx: -1.85, vy: 1.1, vz: 0.15, r: 0.055, x0: -0.95 },
+  { vx: 1.85, vy: 1.1, vz: 0.15, r: 0.055, x0: 0.95 },
+  { vx: -1.45, vy: 0.85, vz: 0.4, r: 0.04, x0: -0.85 },
+  { vx: 1.45, vy: 0.85, vz: 0.4, r: 0.04, x0: 0.85 },
+];
+
+function createJellyMaterial(personality: SlimePersonality) {
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color(personality.jellyColor),
+    emissive: new THREE.Color(personality.coreColor),
+    emissiveIntensity: 0.22,
+    opacity: 0.84,
+    transparent: true,
+    depthWrite: false,
+    roughness: 0.06,
+    metalness: 0.0,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.04,
+    ior: 1.38,
+    envMapIntensity: 1.5,
+  });
+  return mat;
+}
+
+/**
+ * Gooey mitosis bridge connecting the two separating slime halves.
+ * Smoothly pinches at the center (waist) while flaring into both slime bodies.
+ */
+function GooeyBridge({
+  personality,
+  bridgeStateRef,
+}: {
+  personality: SlimePersonality;
+  bridgeStateRef: React.MutableRefObject<{ halfSep: number; pinch: number; visible: boolean }>;
+}) {
+  const meshRef = useRef<THREE.Mesh>(null);
+  const currentColor = useRef(new THREE.Color(personality.jellyColor));
+  const targetColor = useRef(new THREE.Color(personality.jellyColor));
+  const currentEmissive = useRef(new THREE.Color(personality.coreColor));
+  const targetEmissive = useRef(new THREE.Color(personality.coreColor));
+
+  useEffect(() => {
+    targetColor.current.set(personality.jellyColor);
+    targetEmissive.current.set(personality.coreColor);
+  }, [personality]);
+
+  const uniforms = useMemo(
+    () => ({
+      uPinch: { value: 0.25 },
+      uSag: { value: 0.12 },
+    }),
+    []
+  );
+
+  const material = useMemo(() => {
+    const mat = createJellyMaterial(personality);
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uPinch = uniforms.uPinch;
+      shader.uniforms.uSag = uniforms.uSag;
+
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <common>',
+        `#include <common>
+        uniform float uPinch;
+        uniform float uSag;`
+      );
+
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        // Cylinder is oriented along Y in local space (-0.5 .. +0.5), rotated to X
+        float t = transformed.y * 2.0; // -1 at left slime, +1 at right slime
+        float t2 = t * t;
+        float flare = 0.78;
+        float waist = mix(0.68, 0.045, clamp(uPinch, 0.0, 1.0));
+        float rScale = mix(waist, flare, t2);
+        transformed.x *= rScale;
+        transformed.z *= rScale;
+        // Subtle gravity sag in the middle of the gooey strand
+        transformed.x -= (1.0 - t2) * uSag;`
+      );
+    };
+    return mat;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      material.dispose();
+    };
+  }, [material]);
+
+  useFrame((_, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.035);
+    currentColor.current.lerp(targetColor.current, dt * 3.5);
+    currentEmissive.current.lerp(targetEmissive.current, dt * 3.5);
+    material.color.copy(currentColor.current);
+    material.emissive.copy(currentEmissive.current);
+
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    const { halfSep, pinch, visible } = bridgeStateRef.current;
+    mesh.visible = visible && halfSep > 0.08;
+    if (!mesh.visible) return;
+
+    // Scale cylinder length along X to span between the two slime centers
+    const span = Math.max(0.2, halfSep * 2.0);
+    mesh.scale.set(1, span, 1);
+    mesh.position.y = -0.18;
+    uniforms.uPinch.value = pinch;
+    uniforms.uSag.value = 0.06 + pinch * 0.14;
+  });
+
+  return (
+    <mesh ref={meshRef} rotation={[0, 0, Math.PI / 2]} material={material}>
+      <cylinderGeometry args={[1, 1, 1, 32, 24, true]} />
+    </mesh>
+  );
+}
+
+/**
+ * Tiny translucent jelly droplets that splash out when the mitosis bridge snaps.
+ */
+function JellySplashDroplets({
+  personality,
+  triggerKey,
+}: {
+  personality: SlimePersonality;
+  triggerKey: number;
+}) {
+  const groupRef = useRef<THREE.Group>(null);
+  const dropletRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const ageRef = useRef(99);
+
+  const material = useMemo(() => createJellyMaterial(personality), [personality]);
+
+  useEffect(() => {
+    return () => {
+      material.dispose();
+    };
+  }, [material]);
+
+  useEffect(() => {
+    if (triggerKey > 0) {
+      ageRef.current = 0;
+    }
+  }, [triggerKey]);
+
+  useFrame((_, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.035);
+    ageRef.current += dt;
+    const t = ageRef.current;
+    const active = t < 0.85;
+    if (groupRef.current) {
+      groupRef.current.visible = active;
+    }
+    if (!active) return;
+
+    dropletRefs.current.forEach((mesh, idx) => {
+      if (!mesh) return;
+      const d = DROPLET_SEEDS[idx];
+      const x = d.x0 + d.vx * t;
+      const y = -0.35 + d.vy * t - 4.2 * t * t;
+      const clampedY = Math.max(y, -1.05);
+      const z = d.vz * t + 0.35;
+      const fade = THREE.MathUtils.clamp(1 - t / 0.85, 0, 1);
+      mesh.position.set(x, clampedY, z);
+      mesh.scale.setScalar(fade);
+    });
+  });
+
+  return (
+    <group ref={groupRef} visible={false}>
+      {DROPLET_SEEDS.map((d, idx) => (
+        <mesh
+          key={idx}
+          ref={(el) => {
+            dropletRefs.current[idx] = el;
+          }}
+          material={material}
+        >
+          <sphereGeometry args={[d.r, 12, 12]} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 interface SingleSlimeProps {
   personality: SlimePersonality;
   baseX: number;
@@ -30,12 +223,14 @@ interface SingleSlimeProps {
   introDropProgress: number;
   reactionTick: number;
   scrollVelocity: number;
-  canSplit: boolean;
-  onSplit?: () => void;
   onUserInteract?: (active: boolean) => void;
+  onPointerDownOverride?: (e: ThreeEvent<PointerEvent>) => void;
+  controlledXRef?: React.MutableRefObject<number>;
   initialPopImpulse?: number;
   initialScale?: number;
   initialDragX?: number;
+  winkOnSpawn?: boolean;
+  startX?: number;
 }
 
 function SingleSlime({
@@ -45,17 +240,20 @@ function SingleSlime({
   introDropProgress,
   reactionTick,
   scrollVelocity,
-  canSplit,
-  onSplit,
   onUserInteract,
+  onPointerDownOverride,
+  controlledXRef,
   initialPopImpulse = 0,
   initialScale,
   initialDragX = 0,
+  winkOnSpawn = false,
+  startX,
 }: SingleSlimeProps) {
   const rootRef = useRef<THREE.Group>(null);
   const faceRef = useRef<THREE.Group>(null);
   const leftEyeRef = useRef<THREE.Group>(null);
   const rightEyeRef = useRef<THREE.Group>(null);
+  const rightWinkRef = useRef<THREE.Mesh>(null);
   const mouthRef = useRef<THREE.Mesh>(null);
   const accessoryRef = useRef<THREE.Group>(null);
   const coreGlowRef = useRef<THREE.PointLight>(null);
@@ -66,17 +264,17 @@ function SingleSlime({
   const dragStartScreen = useRef({ x: 0, y: 0 });
   const dragTarget = useRef(new THREE.Vector2(0, 0));
   const dragCurrent = useRef(new THREE.Vector2(initialDragX, 0));
-  const splitTriggered = useRef(false);
 
   const squashVel = useRef(initialPopImpulse);
   const squashPos = useRef(0);
-  const hopVel = useRef(initialPopImpulse * 0.6);
+  const hopVel = useRef(initialPopImpulse * 0.55);
   const hopPos = useRef(0);
-  const posX = useRef(baseX * 0.14);
+  const posX = useRef(startX ?? baseX * 0.2);
   const posXVel = useRef(0);
   const scaleCurrent = useRef(initialScale ?? baseScale);
   const blinkTimer = useRef(2.2 + Math.random() * 1.5);
   const blinkAmount = useRef(0);
+  const winkTimer = useRef(winkOnSpawn ? 1.6 : 0);
 
   const currentJellyColor = useRef(new THREE.Color(personality.jellyColor));
   const targetJellyColor = useRef(new THREE.Color(personality.jellyColor));
@@ -103,27 +301,19 @@ function SingleSlime({
     }
   }, [reactionTick]);
 
-  // Global window pointer listeners so dragging never bugs out when cursor leaves the mesh
+  // Global window pointer listeners when this slime handles its own drag (split mode)
   useEffect(() => {
+    if (onPointerDownOverride) return;
+
     const onMove = (ev: PointerEvent) => {
       if (!isDragging.current) return;
       const dxPx = ev.clientX - dragStartScreen.current.x;
       const dyPx = dragStartScreen.current.y - ev.clientY;
-      // Normalize against viewport height so stretch feels natural and unlimited up to split
       const norm = Math.max(window.innerHeight * 0.28, 180);
-      const dx = THREE.MathUtils.clamp(dxPx / norm, -2.2, 2.2);
-      const dy = THREE.MathUtils.clamp(dyPx / norm, -2.2, 2.2);
-      dragTarget.current.set(dx, dy);
-
-      const dist = Math.hypot(dx, dy);
-      if (canSplit && !splitTriggered.current && dist > 1.25) {
-        splitTriggered.current = true;
-        isDragging.current = false;
-        dragTarget.current.set(0, 0);
-        document.body.style.cursor = 'auto';
-        onUserInteract?.(false);
-        onSplit?.();
-      }
+      dragTarget.current.set(
+        THREE.MathUtils.clamp(dxPx / norm, -1.35, 1.35),
+        THREE.MathUtils.clamp(dyPx / norm, -1.35, 1.35)
+      );
     };
 
     const onUp = () => {
@@ -142,7 +332,7 @@ function SingleSlime({
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
     };
-  }, [canSplit, onSplit, onUserInteract]);
+  }, [onPointerDownOverride, onUserInteract]);
 
   const shaderUniforms = useMemo(
     () => ({
@@ -155,21 +345,7 @@ function SingleSlime({
   );
 
   const jellyMaterial = useMemo(() => {
-    const mat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(personality.jellyColor),
-      emissive: new THREE.Color(personality.coreColor),
-      emissiveIntensity: 0.22,
-      opacity: 0.84,
-      transparent: true,
-      depthWrite: false,
-      roughness: 0.06,
-      metalness: 0.0,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.03,
-      iridescence: 0.2,
-      iridescenceIOR: 1.3,
-    });
-
+    const mat = createJellyMaterial(personality);
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.uTime = shaderUniforms.uTime;
       shader.uniforms.uWobbleAmp = shaderUniforms.uWobbleAmp;
@@ -179,62 +355,79 @@ function SingleSlime({
       shader.vertexShader = shader.vertexShader.replace(
         '#include <common>',
         `#include <common>
-         uniform float uTime;
-         uniform float uWobbleAmp;
-         uniform float uSquash;
-         uniform vec2 uDrag;`
+        uniform float uTime;
+        uniform float uWobbleAmp;
+        uniform float uSquash;
+        uniform vec2 uDrag;`
       );
 
       shader.vertexShader = shader.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-         float normY = clamp((position.y + 1.15) / 2.3, 0.0, 1.0);
-         float bottomSpread = mix(1.24, 0.86, pow(normY, 0.85));
-         transformed.xz *= bottomSpread;
-         if (position.y < -0.58) {
-           transformed.y = mix(position.y, -0.78, 0.52);
-         }
+        // Gumdrop / pear silhouette
+        float yNorm = clamp((transformed.y + 1.15) / 2.3, 0.0, 1.0);
+        float pearWidth = mix(1.22, 0.72, pow(yNorm, 1.55));
+        transformed.x *= pearWidth;
+        transformed.z *= pearWidth * 0.94;
+        transformed.y *= 0.92;
+        if (transformed.y < -0.62) {
+          transformed.y = -0.62 + (transformed.y + 0.62) * 0.34;
+        }
 
-         float wave1 = sin(position.x * 2.5 + uTime * 2.2) * cos(position.y * 2.2 + uTime * 1.8);
-         float wave2 = sin(position.z * 2.8 - uTime * 2.0) * 0.45;
-         transformed += normal * ((wave1 + wave2) * uWobbleAmp);
+        // Organic jelly wobble
+        float w = sin(uTime * 2.1 + transformed.y * 2.5 + transformed.x * 1.4) * uWobbleAmp;
+        transformed += normal * w;
 
-         // Clamped squash & stretch so mesh never inverts
-         float safeSquash = clamp(uSquash, -0.45, 0.45);
-         transformed.y *= (1.0 - safeSquash * 0.24);
-         transformed.xz *= (1.0 + safeSquash * 0.15);
+        // Volume-preserving squash & stretch
+        float sq = clamp(uSquash, -0.45, 0.45);
+        transformed.y *= 1.0 - sq * 0.42;
+        float xzScale = 1.0 + sq * 0.24;
+        transformed.x *= xzScale;
+        transformed.z *= xzScale;
 
-         // Elastic drag stretch with middle necking
-         float dragMag = length(uDrag);
-         float dragWeight = smoothstep(-0.65, 1.15, position.y + 0.35);
-         transformed.x += uDrag.x * dragWeight * 0.72;
-         transformed.y += uDrag.y * dragWeight * 0.72;
-         float neckPinch = 1.0 - clamp(dragMag * 0.14, 0.0, 0.32) * sin(normY * 3.14159);
-         transformed.xz *= neckPinch;`
+        // Elastic drag stretch
+        float topFactor = smoothstep(-0.7, 0.95, transformed.y);
+        float dragLen = length(uDrag);
+        float neckPinch = 1.0 - clamp(dragLen * 0.14, 0.0, 0.24) * sin(topFactor * 3.14159);
+        transformed.x *= neckPinch;
+        transformed.z *= neckPinch;
+        transformed.x += uDrag.x * topFactor * 0.78;
+        transformed.y += uDrag.y * topFactor * 0.68;`
       );
     };
     return mat;
-  }, [shaderUniforms]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const bubbleMaterial = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
-        color: '#FFFFFF',
+        color: '#ffffff',
         transparent: true,
-        opacity: 0.34,
+        opacity: 0.42,
         roughness: 0.05,
         clearcoat: 1.0,
+        depthWrite: false,
       }),
     []
   );
 
   const mouthGeo = useMemo(() => {
     const curve = new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(-0.145, 0.02, 0),
-      new THREE.Vector3(0, -0.085, 0.02),
-      new THREE.Vector3(0.145, 0.02, 0)
+      new THREE.Vector3(-0.11, 0.03, 0),
+      new THREE.Vector3(0, -0.055, 0),
+      new THREE.Vector3(0.11, 0.03, 0)
     );
     return new THREE.TubeGeometry(curve, 20, 0.022, 10, false);
+  }, []);
+
+  const winkArcGeo = useMemo(() => {
+    const curve = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(-0.1, -0.02, 0),
+      new THREE.Vector3(0, 0.075, 0),
+      new THREE.Vector3(0.1, -0.02, 0)
+    );
+    return new THREE.TubeGeometry(curve, 16, 0.022, 8, false);
   }, []);
 
   useEffect(() => {
@@ -242,8 +435,9 @@ function SingleSlime({
       jellyMaterial.dispose();
       bubbleMaterial.dispose();
       mouthGeo.dispose();
+      winkArcGeo.dispose();
     };
-  }, [jellyMaterial, bubbleMaterial, mouthGeo]);
+  }, [jellyMaterial, bubbleMaterial, mouthGeo, winkArcGeo]);
 
   useFrame((state, rawDelta) => {
     const dt = Math.min(rawDelta, 0.035);
@@ -275,9 +469,9 @@ function SingleSlime({
     if (!isDragging.current) {
       dragTarget.current.lerp(new THREE.Vector2(0, 0), dt * 6);
     }
-    dragCurrent.current.lerp(dragTarget.current, dt * 12);
+    dragCurrent.current.lerp(dragTarget.current, dt * 11);
 
-    // Blink
+    // Natural blink + happy wink after split
     blinkTimer.current -= dt;
     if (blinkTimer.current <= 0) {
       blinkAmount.current = 1;
@@ -285,6 +479,10 @@ function SingleSlime({
     }
     blinkAmount.current = Math.max(0, blinkAmount.current - dt * 6.5);
     const blinkFactor = 1 - Math.sin(blinkAmount.current * Math.PI) * 0.92;
+
+    if (winkTimer.current > 0) {
+      winkTimer.current = Math.max(0, winkTimer.current - dt);
+    }
 
     const hoverWobble = hovered ? 0.012 : 0;
     const scrollWobble = Math.min(Math.abs(scrollVelocity) * 0.0015, 0.022);
@@ -294,15 +492,18 @@ function SingleSlime({
     shaderUniforms.uDrag.value.copy(dragCurrent.current);
 
     if (rootRef.current) {
-      // Smooth spring for horizontal split/merge glide
-      posXVel.current += ((baseX - posX.current) * 85 - posXVel.current * 14) * dt;
-      posX.current += posXVel.current * dt;
+      if (controlledXRef) {
+        posX.current = controlledXRef.current;
+      } else {
+        posXVel.current += ((baseX - posX.current) * 85 - posXVel.current * 14) * dt;
+        posX.current += posXVel.current * dt;
+      }
       scaleCurrent.current = THREE.MathUtils.lerp(scaleCurrent.current, baseScale, dt * 8);
       rootRef.current.position.x = posX.current;
       rootRef.current.scale.setScalar(scaleCurrent.current);
 
-      const targetRotY = state.pointer.x * 0.32 + dragCurrent.current.x * 0.16;
-      const targetRotX = -state.pointer.y * 0.18 - dragCurrent.current.y * 0.14;
+      const targetRotY = state.pointer.x * 0.3 + dragCurrent.current.x * 0.14;
+      const targetRotX = -state.pointer.y * 0.18 - dragCurrent.current.y * 0.12;
       rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, targetRotY, dt * 5);
       rootRef.current.rotation.x = THREE.MathUtils.lerp(rootRef.current.rotation.x, targetRotX, dt * 5);
 
@@ -325,14 +526,19 @@ function SingleSlime({
     }
 
     if (accessoryRef.current) {
-      accessoryRef.current.position.x = dragCurrent.current.x * 0.42;
-      accessoryRef.current.position.y = dragCurrent.current.y * 0.42 - squashPos.current * 0.2;
+      accessoryRef.current.position.x = dragCurrent.current.x * 0.4;
+      accessoryRef.current.position.y = dragCurrent.current.y * 0.4 - squashPos.current * 0.2;
     }
 
     if (leftEyeRef.current && rightEyeRef.current) {
       const sy = Math.max(0.08, ex.eyeScaleY * blinkFactor);
       leftEyeRef.current.scale.set(ex.pupilScale, sy, 1);
+      const showWink = winkTimer.current > 0;
+      rightEyeRef.current.visible = !showWink;
       rightEyeRef.current.scale.set(ex.pupilScale, sy, 1);
+      if (rightWinkRef.current) {
+        rightWinkRef.current.visible = showWink;
+      }
     }
 
     if (mouthRef.current) {
@@ -349,8 +555,11 @@ function SingleSlime({
 
   const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
+    if (onPointerDownOverride) {
+      onPointerDownOverride(e);
+      return;
+    }
     isDragging.current = true;
-    splitTriggered.current = false;
     dragStartScreen.current = { x: e.nativeEvent.clientX, y: e.nativeEvent.clientY };
     squashVel.current = Math.min(squashVel.current + 3.6, 5.5);
     hopVel.current = Math.min(hopVel.current + 1.8, 4);
@@ -396,10 +605,10 @@ function SingleSlime({
         <group ref={leftEyeRef} position={[-0.31, 0.1, 0]}>
           <mesh>
             <sphereGeometry args={[0.115, 24, 24]} />
-            <meshBasicMaterial color="#05070B" />
+            <meshStandardMaterial color="#090E1A" roughness={0.12} metalness={0.08} />
           </mesh>
-          <mesh position={[-0.032, 0.042, 0.095]}>
-            <sphereGeometry args={[0.034, 12, 12]} />
+          <mesh position={[0.04, 0.042, 0.095]}>
+            <sphereGeometry args={[0.036, 12, 12]} />
             <meshBasicMaterial color="#FFFFFF" />
           </mesh>
         </group>
@@ -407,127 +616,144 @@ function SingleSlime({
         <group ref={rightEyeRef} position={[0.31, 0.1, 0]}>
           <mesh>
             <sphereGeometry args={[0.115, 24, 24]} />
-            <meshBasicMaterial color="#05070B" />
+            <meshStandardMaterial color="#090E1A" roughness={0.12} metalness={0.08} />
           </mesh>
-          <mesh position={[-0.032, 0.042, 0.095]}>
-            <sphereGeometry args={[0.034, 12, 12]} />
+          <mesh position={[0.04, 0.042, 0.095]}>
+            <sphereGeometry args={[0.036, 12, 12]} />
             <meshBasicMaterial color="#FFFFFF" />
           </mesh>
         </group>
 
-        {/* Soft Rosy Cheek Blushes */}
-        <mesh position={[-0.48, -0.06, -0.05]} scale={[1.35, 0.85, 0.2]}>
-          <sphereGeometry args={[0.1, 16, 16]} />
-          <meshBasicMaterial color="#FDA4AF" transparent opacity={0.38} />
-        </mesh>
-        <mesh position={[0.48, -0.06, -0.05]} scale={[1.35, 0.85, 0.2]}>
-          <sphereGeometry args={[0.1, 16, 16]} />
-          <meshBasicMaterial color="#FDA4AF" transparent opacity={0.38} />
+        {/* Happy closed-eye wink arch */}
+        <mesh ref={rightWinkRef} position={[0.31, 0.1, 0.03]} geometry={winkArcGeo} visible={false}>
+          <meshStandardMaterial color="#090E1A" roughness={0.25} />
         </mesh>
 
-        {/* Cute Curved Smile */}
-        <mesh ref={mouthRef} geometry={mouthGeo} position={[0, -0.05, 0.05]}>
-          <meshBasicMaterial color="#070B14" />
+        {/* Rosy cheeks */}
+        <mesh position={[-0.45, -0.05, -0.02]} scale={[1.35, 0.78, 0.4]}>
+          <sphereGeometry args={[0.09, 16, 16]} />
+          <meshBasicMaterial color="#FB7185" transparent opacity={0.44} />
+        </mesh>
+        <mesh position={[0.45, -0.05, -0.02]} scale={[1.35, 0.78, 0.4]}>
+          <sphereGeometry args={[0.09, 16, 16]} />
+          <meshBasicMaterial color="#FB7185" transparent opacity={0.44} />
+        </mesh>
+
+        {/* Smile */}
+        <mesh ref={mouthRef} position={[0, -0.04, 0.02]} geometry={mouthGeo}>
+          <meshStandardMaterial color="#090E1A" roughness={0.25} />
         </mesh>
       </group>
 
-      {/* Nature-Matched Accessories (Outside the slime) */}
+      {/* External Personality Accessories (outside the jelly body) */}
       <group ref={accessoryRef}>
-        {/* 1. FOCUS SLIME: Round Study Glasses + Glowing Focus Halo */}
         {personality.id === 'focus' && (
           <group>
-            <group position={[0, 0.08, 1.15]}>
+            <group position={[0, 0.08, 1.18]}>
               <mesh position={[-0.31, 0, 0]}>
-                <torusGeometry args={[0.17, 0.02, 12, 32]} />
-                <meshStandardMaterial color="#1E293B" metalness={0.6} roughness={0.25} />
+                <torusGeometry args={[0.165, 0.022, 14, 32]} />
+                <meshStandardMaterial color="#0F172A" metalness={0.5} roughness={0.25} />
               </mesh>
               <mesh position={[0.31, 0, 0]}>
-                <torusGeometry args={[0.17, 0.02, 12, 32]} />
-                <meshStandardMaterial color="#1E293B" metalness={0.6} roughness={0.25} />
+                <torusGeometry args={[0.165, 0.022, 14, 32]} />
+                <meshStandardMaterial color="#0F172A" metalness={0.5} roughness={0.25} />
               </mesh>
-              <mesh position={[0, 0.02, 0]} rotation={[0, 0, Math.PI / 2]}>
-                <cylinderGeometry args={[0.016, 0.016, 0.28, 10]} />
-                <meshStandardMaterial color="#1E293B" metalness={0.6} roughness={0.25} />
+              <mesh position={[0, 0.01, 0]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.014, 0.014, 0.28, 10]} />
+                <meshStandardMaterial color="#0F172A" metalness={0.5} roughness={0.25} />
               </mesh>
             </group>
-            <mesh position={[0, 1.24, 0]} rotation={[Math.PI / 2, 0, 0]}>
-              <torusGeometry args={[0.42, 0.032, 12, 40]} />
-              <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={0.8} />
+            <mesh position={[0, 1.12, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[0.42, 0.035, 16, 48]} />
+              <meshStandardMaterial
+                color="#38BDF8"
+                emissive="#38BDF8"
+                emissiveIntensity={0.85}
+                roughness={0.15}
+              />
             </mesh>
           </group>
         )}
 
-        {/* 2. SHIELD SLIME: Protective Mini-Shield Badge + Leaf Sprout */}
         {personality.id === 'shield' && (
           <group>
-            <group position={[0.88, -0.08, 0.72]} rotation={[0, -0.45, 0.08]}>
+            <group position={[0.82, -0.1, 0.92]} rotation={[0, 0.4, 0]}>
               <mesh>
-                <cylinderGeometry args={[0.32, 0.24, 0.08, 6]} />
-                <meshStandardMaterial color="#16A34A" metalness={0.45} roughness={0.25} />
+                <cylinderGeometry args={[0.24, 0.16, 0.06, 6]} />
+                <meshStandardMaterial color="#10B981" metalness={0.35} roughness={0.2} />
               </mesh>
-              <mesh position={[0, 0.03, 0]}>
-                <cylinderGeometry args={[0.2, 0.14, 0.06, 6]} />
-                <meshStandardMaterial color="#86EFAC" emissive="#22C55E" emissiveIntensity={0.5} />
+              <mesh position={[0, 0, 0.02]}>
+                <cylinderGeometry args={[0.16, 0.11, 0.065, 6]} />
+                <meshStandardMaterial color="#ECFDF5" metalness={0.15} roughness={0.25} />
               </mesh>
             </group>
-            {/* Cute leaf sprout on top */}
-            <group position={[0, 1.02, 0]}>
+            <group position={[0, 0.94, 0]}>
               <mesh position={[0, 0.1, 0]}>
-                <cylinderGeometry args={[0.025, 0.03, 0.24, 10]} />
-                <meshStandardMaterial color="#15803D" />
+                <cylinderGeometry args={[0.024, 0.03, 0.22, 10]} />
+                <meshStandardMaterial color="#16A34A" roughness={0.4} />
               </mesh>
-              <mesh position={[0.12, 0.22, 0]} rotation={[0, 0, -0.6]} scale={[1.4, 0.7, 0.35]}>
-                <sphereGeometry args={[0.1, 14, 14]} />
-                <meshStandardMaterial color="#22C55E" roughness={0.3} />
+              <mesh position={[0.12, 0.22, 0]} rotation={[0, 0, -0.5]} scale={[1.4, 0.65, 0.4]}>
+                <sphereGeometry args={[0.11, 14, 14]} />
+                <meshStandardMaterial color="#4ADE80" roughness={0.35} />
+              </mesh>
+              <mesh position={[-0.1, 0.19, 0.02]} rotation={[0, 0, 0.55]} scale={[1.2, 0.6, 0.4]}>
+                <sphereGeometry args={[0.095, 14, 14]} />
+                <meshStandardMaterial color="#22C55E" roughness={0.35} />
               </mesh>
             </group>
           </group>
         )}
 
-        {/* 3. ANALYTICS SLIME: Smart Monocle + Dual Data Antenna */}
         {personality.id === 'analytics' && (
           <group>
-            {/* Monocle over right eye */}
-            <group position={[0.31, 0.08, 1.15]}>
+            <group position={[0.31, 0.08, 1.18]}>
               <mesh>
-                <torusGeometry args={[0.18, 0.022, 12, 32]} />
-                <meshStandardMaterial color="#F4CA44" metalness={0.75} roughness={0.2} />
+                <torusGeometry args={[0.17, 0.024, 14, 32]} />
+                <meshStandardMaterial color="#F59E0B" metalness={0.85} roughness={0.18} />
               </mesh>
-              <mesh position={[0.18, -0.18, -0.05]} rotation={[0, 0, -0.3]}>
-                <cylinderGeometry args={[0.008, 0.008, 0.34, 8]} />
-                <meshStandardMaterial color="#F4CA44" metalness={0.7} />
+              <mesh position={[0.17, -0.14, -0.04]} rotation={[0, 0, 0.2]}>
+                <cylinderGeometry args={[0.008, 0.008, 0.24, 8]} />
+                <meshStandardMaterial color="#F59E0B" metalness={0.85} roughness={0.2} />
               </mesh>
             </group>
-            {/* Cute glowing antenna */}
-            <group position={[0, 1.02, 0]}>
-              <mesh position={[0, 0.14, 0]}>
-                <cylinderGeometry args={[0.022, 0.028, 0.28, 10]} />
-                <meshStandardMaterial color="#7E22CE" />
+            <group position={[0, 0.96, 0]}>
+              <mesh position={[0, 0.12, 0]}>
+                <cylinderGeometry args={[0.02, 0.026, 0.24, 10]} />
+                <meshStandardMaterial color="#A855F7" roughness={0.3} />
               </mesh>
-              <mesh position={[0, 0.32, 0]}>
+              <mesh position={[0, 0.26, 0]}>
                 <sphereGeometry args={[0.075, 16, 16]} />
-                <meshStandardMaterial color="#D8B4FE" emissive="#A855F7" emissiveIntensity={1.1} />
+                <meshStandardMaterial
+                  color="#E879F9"
+                  emissive="#C084FC"
+                  emissiveIntensity={0.9}
+                  roughness={0.15}
+                />
               </mesh>
             </group>
           </group>
         )}
 
-        {/* 4. GUARDIAN SLIME: Golden Crown */}
         {personality.id === 'guardian' && (
-          <group position={[0, 1.05, 0.08]} rotation={[-0.1, 0, 0]}>
+          <group position={[0, 0.98, 0]} rotation={[0.08, 0, 0]}>
             <mesh position={[0, 0, 0]}>
-              <cylinderGeometry args={[0.34, 0.28, 0.18, 16]} />
-              <meshStandardMaterial color="#F4CA44" metalness={0.65} roughness={0.22} />
+              <cylinderGeometry args={[0.32, 0.28, 0.16, 24, 1, true]} />
+              <meshStandardMaterial
+                color="#FBBF24"
+                metalness={0.82}
+                roughness={0.18}
+                side={THREE.DoubleSide}
+              />
             </mesh>
-            {[0, 1, 2, 3, 4].map((idx) => {
-              const ang = (idx / 5) * Math.PI * 2;
+            {[0, 1, 2, 3, 4].map((i) => {
+              const angle = (i / 5) * Math.PI * 2;
               return (
                 <mesh
-                  key={idx}
-                  position={[Math.cos(ang) * 0.28, 0.14, Math.sin(ang) * 0.28]}
+                  key={i}
+                  position={[Math.sin(angle) * 0.28, 0.14, Math.cos(angle) * 0.28]}
                 >
-                  <coneGeometry args={[0.065, 0.16, 8]} />
-                  <meshStandardMaterial color="#F4CA44" metalness={0.65} roughness={0.2} />
+                  <coneGeometry args={[0.07, 0.16, 10]} />
+                  <meshStandardMaterial color="#F59E0B" metalness={0.82} roughness={0.18} />
                 </mesh>
               );
             })}
@@ -548,6 +774,96 @@ export function Slime3D({
   isMerging = false,
   onSplit,
 }: Slime3DProps) {
+  const [phase, setPhase] = useState<'single' | 'mitosis'>('single');
+  const [splashKey, setSplashKey] = useState(0);
+
+  const isDragging = useRef(false);
+  const dragStartScreen = useRef({ x: 0, y: 0 });
+  const stretchTarget = useRef(0);
+  const stretchCurrent = useRef(0);
+  const splitCommitted = useRef(false);
+
+  const leftXRef = useRef(-0.2);
+  const rightXRef = useRef(0.2);
+  const bridgeStateRef = useRef({ halfSep: 0.2, pinch: 0.1, visible: false });
+
+  // Handle mitosis drag across window
+  useEffect(() => {
+    const onMove = (ev: PointerEvent) => {
+      if (!isDragging.current || isSplit) return;
+      const dxPx = Math.abs(ev.clientX - dragStartScreen.current.x);
+      const dyPx = Math.abs(ev.clientY - dragStartScreen.current.y);
+      const pullPx = Math.hypot(dxPx, dyPx * 0.65);
+      const norm = Math.max(window.innerWidth * 0.22, 160);
+      const progress = THREE.MathUtils.clamp(pullPx / norm, 0, 1.3);
+      stretchTarget.current = progress;
+
+      if (progress > 0.22 && phase === 'single') {
+        setPhase('mitosis');
+      }
+
+      if (progress >= 1.05 && !splitCommitted.current) {
+        splitCommitted.current = true;
+        isDragging.current = false;
+        stretchTarget.current = 0;
+        document.body.style.cursor = 'auto';
+        onUserInteract?.(false);
+        setSplashKey((k) => k + 1);
+        setPhase('single');
+        onSplit?.();
+      }
+    };
+
+    const onUp = () => {
+      if (!isDragging.current) return;
+      isDragging.current = false;
+      stretchTarget.current = 0;
+      document.body.style.cursor = 'auto';
+      onUserInteract?.(false);
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+  }, [isSplit, onSplit, onUserInteract, phase]);
+
+  useFrame((_, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.035);
+    if (phase === 'mitosis' && !isSplit) {
+      stretchCurrent.current = THREE.MathUtils.lerp(stretchCurrent.current, stretchTarget.current, dt * 10);
+      const p = THREE.MathUtils.clamp((stretchCurrent.current - 0.15) / 0.9, 0, 1);
+      const halfSep = THREE.MathUtils.lerp(0.18, 1.08, p);
+      leftXRef.current = -halfSep;
+      rightXRef.current = halfSep;
+      bridgeStateRef.current = { halfSep, pinch: p, visible: true };
+
+      if (!isDragging.current && stretchCurrent.current < 0.16) {
+        bridgeStateRef.current.visible = false;
+        setPhase('single');
+      }
+    } else if (isMerging) {
+      bridgeStateRef.current = { halfSep: 0.45, pinch: 0.25, visible: true };
+    } else {
+      bridgeStateRef.current.visible = false;
+    }
+  });
+
+  const handleSinglePointerDown = (e: ThreeEvent<PointerEvent>) => {
+    if (isSplit) return;
+    isDragging.current = true;
+    splitCommitted.current = false;
+    stretchCurrent.current = 0.05;
+    stretchTarget.current = 0.05;
+    dragStartScreen.current = { x: e.nativeEvent.clientX, y: e.nativeEvent.clientY };
+    document.body.style.cursor = 'grabbing';
+    onUserInteract?.(true);
+  };
+
   return (
     <>
       <Sparkles
@@ -559,34 +875,66 @@ export function Slime3D({
         color={personality.particleColor}
       />
 
+      <JellySplashDroplets personality={personality} triggerKey={splashKey} />
+
       <Float speed={1.4} rotationIntensity={0.05} floatIntensity={0.12}>
+        <GooeyBridge personality={personality} bridgeStateRef={bridgeStateRef} />
+
         {isSplit ? (
           <>
             <SingleSlime
               personality={personality}
               baseX={isMerging ? 0 : -1.04}
-              baseScale={isMerging ? 0.96 : 0.72}
-              initialScale={0.94}
-              initialDragX={0.7}
+              startX={-1.04}
+              baseScale={isMerging ? 0.96 : 0.76}
+              initialScale={0.78}
+              initialDragX={0.45}
               introDropProgress={introDropProgress}
               reactionTick={reactionTick}
               scrollVelocity={scrollVelocity}
-              canSplit={false}
               onUserInteract={onUserInteract}
-              initialPopImpulse={3.0}
+              initialPopImpulse={3.8}
             />
             <SingleSlime
               personality={personality}
               baseX={isMerging ? 0 : 1.04}
-              baseScale={isMerging ? 0.96 : 0.72}
-              initialScale={0.94}
-              initialDragX={-0.7}
+              startX={1.04}
+              baseScale={isMerging ? 0.96 : 0.76}
+              initialScale={0.78}
+              initialDragX={-0.45}
               introDropProgress={introDropProgress}
               reactionTick={reactionTick}
               scrollVelocity={scrollVelocity}
-              canSplit={false}
               onUserInteract={onUserInteract}
-              initialPopImpulse={3.0}
+              initialPopImpulse={3.8}
+              winkOnSpawn={true}
+            />
+          </>
+        ) : phase === 'mitosis' ? (
+          <>
+            <SingleSlime
+              personality={personality}
+              baseX={-0.5}
+              baseScale={0.78}
+              initialScale={0.92}
+              controlledXRef={leftXRef}
+              introDropProgress={introDropProgress}
+              reactionTick={reactionTick}
+              scrollVelocity={scrollVelocity}
+              onPointerDownOverride={handleSinglePointerDown}
+              onUserInteract={onUserInteract}
+            />
+            <SingleSlime
+              personality={personality}
+              baseX={0.5}
+              baseScale={0.78}
+              initialScale={0.92}
+              controlledXRef={rightXRef}
+              introDropProgress={introDropProgress}
+              reactionTick={reactionTick}
+              scrollVelocity={scrollVelocity}
+              onPointerDownOverride={handleSinglePointerDown}
+              onUserInteract={onUserInteract}
             />
           </>
         ) : (
@@ -594,12 +942,11 @@ export function Slime3D({
             personality={personality}
             baseX={0}
             baseScale={1}
-            initialScale={0.96}
+            initialScale={0.95}
             introDropProgress={introDropProgress}
             reactionTick={reactionTick}
             scrollVelocity={scrollVelocity}
-            canSplit={true}
-            onSplit={onSplit}
+            onPointerDownOverride={handleSinglePointerDown}
             onUserInteract={onUserInteract}
           />
         )}
