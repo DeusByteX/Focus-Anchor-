@@ -44,14 +44,7 @@ function checkWebGL(): boolean {
 
 function FallbackSlime({ personality }: { personality: SlimePersonality }) {
   return (
-    <div
-      style={{
-        width: '100%',
-        height: '100%',
-        display: 'grid',
-        placeItems: 'center',
-      }}
-    >
+    <div style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center' }}>
       <div
         style={{
           width: 210,
@@ -82,6 +75,7 @@ export function SlimeCanvas({
   className = '',
 }: SlimeCanvasProps) {
   const [webglSupported, setWebglSupported] = useState(true);
+  const [isSplit, setIsSplit] = useState(false);
 
   useEffect(() => {
     setWebglSupported(checkWebGL());
@@ -96,11 +90,11 @@ export function SlimeCanvas({
   }
 
   return (
-    <div className={className} style={{ touchAction: 'pan-y' }}>
+    <div className={className} style={{ position: 'relative', touchAction: 'pan-y' }}>
       <WebGLErrorBoundary fallback={<FallbackSlime personality={personality} />}>
         <Canvas
           dpr={[1, 1.75]}
-          camera={{ position: [0, 0.25, 4.1], fov: 40 }}
+          camera={{ position: [0, 0.28, 4.3], fov: 42 }}
           gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         >
           <ambientLight intensity={0.65} />
@@ -118,11 +112,13 @@ export function SlimeCanvas({
               reactionTick={reactionTick}
               scrollVelocity={scrollVelocity}
               onUserInteract={onUserInteract}
+              isSplit={isSplit}
+              onSplit={() => setIsSplit(true)}
             />
             <ContactShadows
               position={[0, -1.28, 0]}
-              opacity={0.48}
-              scale={4.5}
+              opacity={0.44}
+              scale={5.5}
               blur={2.4}
               far={2.4}
               color={personality.coreColor}
@@ -130,6 +126,28 @@ export function SlimeCanvas({
           </Suspense>
         </Canvas>
       </WebGLErrorBoundary>
+
+      {isSplit && (
+        <button
+          type="button"
+          onClick={() => setIsSplit(false)}
+          className="glass-panel"
+          style={{
+            position: 'absolute',
+            bottom: 8,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            padding: '6px 14px',
+            borderRadius: 999,
+            fontSize: 12,
+            fontWeight: 700,
+            color: personality.accent,
+            cursor: 'pointer',
+          }}
+        >
+          Split into 2! Tap to merge
+        </button>
+      )}
     </div>
   );
 }
