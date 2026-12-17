@@ -44,7 +44,9 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 *.apk
-!website/FocusAnchor-release.apk
+!website/public/FocusAnchor-release.apk
+website/node_modules/
+website/dist/
 *.jks
 *.keystore
 .env
