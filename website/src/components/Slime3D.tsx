@@ -6,11 +6,19 @@ import { SlimePersonality } from '../data/personalities';
 
 interface Slime3DProps {
   personality: SlimePersonality;
-  introDropProgress?: number; // 0 -> 1 during loading intro
+  introDropProgress?: number;
   reactionTick?: number;
   scrollVelocity?: number;
   onUserInteract?: (active: boolean) => void;
 }
+
+const BUBBLES = [
+  { pos: [-0.36, 0.42, 0.48] as [number, number, number], r: 0.065, speed: 1.1 },
+  { pos: [0.34, 0.56, 0.38] as [number, number, number], r: 0.085, speed: 0.9 },
+  { pos: [0.58, 0.36, 0.32] as [number, number, number], r: 0.036, speed: 1.4 },
+  { pos: [-0.52, -0.34, 0.46] as [number, number, number], r: 0.048, speed: 1.2 },
+  { pos: [0.18, -0.44, 0.56] as [number, number, number], r: 0.032, speed: 1.5 },
+];
 
 export function Slime3D({
   personality,
@@ -24,10 +32,9 @@ export function Slime3D({
   const faceRef = useRef<THREE.Group>(null);
   const leftEyeRef = useRef<THREE.Group>(null);
   const rightEyeRef = useRef<THREE.Group>(null);
-  const leftBrowRef = useRef<THREE.Mesh>(null);
-  const rightBrowRef = useRef<THREE.Mesh>(null);
   const mouthRef = useRef<THREE.Mesh>(null);
   const coreGlowRef = useRef<THREE.PointLight>(null);
+  const bubbleRefs = useRef<(THREE.Mesh | null)[]>([]);
 
   const [hovered, setHovered] = useState(false);
   const isDragging = useRef(false);
@@ -35,7 +42,6 @@ export function Slime3D({
   const dragTarget = useRef(new THREE.Vector2());
   const dragCurrent = useRef(new THREE.Vector2());
 
-  // Spring physics state
   const squashVel = useRef(0);
   const squashPos = useRef(0);
   const hopVel = useRef(0);
@@ -43,14 +49,12 @@ export function Slime3D({
   const blinkTimer = useRef(2.4);
   const blinkAmount = useRef(0);
 
-  // Smoothly interpolated personality colors & expression
   const currentJellyColor = useRef(new THREE.Color(personality.jellyColor));
   const targetJellyColor = useRef(new THREE.Color(personality.jellyColor));
   const currentCoreColor = useRef(new THREE.Color(personality.coreColor));
   const targetCoreColor = useRef(new THREE.Color(personality.coreColor));
   const exprState = useRef({
     eyeScaleY: personality.expression.eyeScaleY,
-    browAngle: personality.expression.browAngle,
     mouthCurve: personality.expression.mouthCurve,
     pupilScale: personality.expression.pupilScale,
     wobbleAmp: personality.expression.wobbleAmp,
@@ -60,7 +64,6 @@ export function Slime3D({
   useEffect(() => {
     targetJellyColor.current.set(personality.jellyColor);
     targetCoreColor.current.set(personality.coreColor);
-    // Subtle transform pulse on personality change
     squashVel.current += 2.2;
   }, [personality]);
 
@@ -71,11 +74,10 @@ export function Slime3D({
     }
   }, [reactionTick]);
 
-  // Custom shader uniforms for organic jelly deformation
   const shaderUniforms = useMemo(
     () => ({
       uTime: { value: 0 },
-      uWobbleAmp: { value: 0.045 },
+      uWobbleAmp: { value: 0.032 },
       uSquash: { value: 0 },
       uDrag: { value: new THREE.Vector2(0, 0) },
     }),
@@ -85,18 +87,18 @@ export function Slime3D({
   const jellyMaterial = useMemo(() => {
     const mat = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(personality.jellyColor),
-      transmission: 0.72,
+      transmission: 0.78,
       opacity: 1,
       transparent: true,
-      roughness: 0.08,
-      metalness: 0.02,
-      ior: 1.38,
-      thickness: 1.55,
+      roughness: 0.05,
+      metalness: 0.0,
+      ior: 1.42,
+      thickness: 1.85,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.05,
-      iridescence: 0.38,
+      clearcoatRoughness: 0.02,
+      iridescence: 0.22,
       iridescenceIOR: 1.3,
-      attenuationDistance: 1.8,
+      attenuationDistance: 1.5,
       attenuationColor: new THREE.Color(personality.coreColor),
     });
 
@@ -118,20 +120,26 @@ export function Slime3D({
       shader.vertexShader = shader.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-         float wave1 = sin(position.x * 2.8 + uTime * 2.3) * cos(position.y * 2.4 + uTime * 1.9);
-         float wave2 = sin(position.z * 3.1 - uTime * 2.1) * 0.5;
+         // Cute gumdrop dome silhouette: wide flat bottom, soft rounded top
+         float normY = clamp((position.y + 1.15) / 2.3, 0.0, 1.0);
+         float bottomSpread = mix(1.24, 0.86, pow(normY, 0.85));
+         transformed.xz *= bottomSpread;
+         if (position.y < -0.58) {
+           transformed.y = mix(position.y, -0.78, 0.52);
+         }
+
+         float wave1 = sin(position.x * 2.5 + uTime * 2.2) * cos(position.y * 2.2 + uTime * 1.8);
+         float wave2 = sin(position.z * 2.8 - uTime * 2.0) * 0.45;
          float ripple = (wave1 + wave2) * uWobbleAmp;
          transformed += normal * ripple;
 
-         // Cute pear-like slime base + squash/stretch
-         float baseFlatten = smoothstep(0.0, -1.15, position.y);
-         transformed.xz *= (1.0 + baseFlatten * 0.16);
-         transformed.y *= (1.0 - uSquash * 0.28);
-         float invScale = 1.0 + uSquash * 0.18;
+         // Squash & stretch
+         transformed.y *= (1.0 - uSquash * 0.26);
+         float invScale = 1.0 + uSquash * 0.16;
          transformed.xz *= invScale;
 
          // Stretch toward drag vector
-         float dragWeight = smoothstep(-0.8, 1.15, position.y + 0.3);
+         float dragWeight = smoothstep(-0.7, 1.1, position.y + 0.3);
          transformed.x += uDrag.x * dragWeight * 0.45;
          transformed.y += uDrag.y * dragWeight * 0.45;`
       );
@@ -139,33 +147,42 @@ export function Slime3D({
     return mat;
   }, [shaderUniforms]);
 
-  useEffect(() => {
-    return () => {
-      jellyMaterial.dispose();
-    };
-  }, [jellyMaterial]);
+  const bubbleMaterial = useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color: '#FFFFFF',
+        transmission: 0.92,
+        transparent: true,
+        opacity: 0.85,
+        roughness: 0.04,
+        ior: 1.33,
+        clearcoat: 1.0,
+      }),
+    []
+  );
 
-  // Dynamic mouth curve geometry updated smoothly
+  // Cute downward U-curve smile (◡)
   const mouthGeo = useMemo(() => {
     const curve = new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(-0.14, 0, 0),
-      new THREE.Vector3(0, 0.05, 0.02),
-      new THREE.Vector3(0.14, 0, 0)
+      new THREE.Vector3(-0.145, 0.02, 0),
+      new THREE.Vector3(0, -0.085, 0.02),
+      new THREE.Vector3(0.145, 0.02, 0)
     );
-    return new THREE.TubeGeometry(curve, 16, 0.022, 8, false);
+    return new THREE.TubeGeometry(curve, 20, 0.022, 10, false);
   }, []);
 
   useEffect(() => {
     return () => {
+      jellyMaterial.dispose();
+      bubbleMaterial.dispose();
       mouthGeo.dispose();
     };
-  }, [mouthGeo]);
+  }, [jellyMaterial, bubbleMaterial, mouthGeo]);
 
   useFrame((state, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);
     const t = state.clock.elapsedTime;
 
-    // Interpolate colors
     currentJellyColor.current.lerp(targetJellyColor.current, dt * 3.2);
     currentCoreColor.current.lerp(targetCoreColor.current, dt * 3.2);
     jellyMaterial.color.copy(currentJellyColor.current);
@@ -174,79 +191,62 @@ export function Slime3D({
       coreGlowRef.current.color.copy(currentCoreColor.current);
     }
 
-    // Interpolate expression
     const ex = exprState.current;
     const targetEx = personality.expression;
     ex.eyeScaleY = THREE.MathUtils.lerp(ex.eyeScaleY, targetEx.eyeScaleY, dt * 4);
-    ex.browAngle = THREE.MathUtils.lerp(ex.browAngle, targetEx.browAngle, dt * 4);
     ex.mouthCurve = THREE.MathUtils.lerp(ex.mouthCurve, targetEx.mouthCurve, dt * 4);
     ex.pupilScale = THREE.MathUtils.lerp(ex.pupilScale, targetEx.pupilScale, dt * 4);
     ex.wobbleAmp = THREE.MathUtils.lerp(ex.wobbleAmp, targetEx.wobbleAmp, dt * 4);
     ex.idleSpeed = THREE.MathUtils.lerp(ex.idleSpeed, targetEx.idleSpeed, dt * 4);
 
-    // Spring physics for squash & hop
-    const k = 140;
-    const damp = 11;
-    squashVel.current += (-k * squashPos.current - damp * squashVel.current) * dt;
+    // Spring physics
+    squashVel.current += (-140 * squashPos.current - 11 * squashVel.current) * dt;
     squashPos.current += squashVel.current * dt;
 
     hopVel.current += (-120 * hopPos.current - 12 * hopVel.current) * dt;
     hopPos.current += hopVel.current * dt;
 
-    // Drag spring
     if (!isDragging.current) {
       dragTarget.current.lerp(new THREE.Vector2(0, 0), dt * 6);
     }
     dragCurrent.current.lerp(dragTarget.current, dt * 10);
 
-    // Natural blinking
+    // Natural blink
     blinkTimer.current -= dt;
     if (blinkTimer.current <= 0) {
       blinkAmount.current = 1;
       blinkTimer.current = 2.8 + Math.random() * 2.2;
     }
     blinkAmount.current = Math.max(0, blinkAmount.current - dt * 6.5);
-    const blinkFactor = 1 - Math.sin(blinkAmount.current * Math.PI) * 0.9;
+    const blinkFactor = 1 - Math.sin(blinkAmount.current * Math.PI) * 0.92;
 
-    // Update shader uniforms
-    const hoverWobble = hovered ? 0.018 : 0;
-    const scrollWobble = Math.min(Math.abs(scrollVelocity) * 0.002, 0.03);
-    shaderUniforms.uTime.value = t * (ex.idleSpeed * 0.7);
-    shaderUniforms.uWobbleAmp.value = ex.wobbleAmp + hoverWobble + scrollWobble;
+    const hoverWobble = hovered ? 0.014 : 0;
+    const scrollWobble = Math.min(Math.abs(scrollVelocity) * 0.0018, 0.025);
+    shaderUniforms.uTime.value = t * (ex.idleSpeed * 0.65);
+    shaderUniforms.uWobbleAmp.value = ex.wobbleAmp * 0.72 + hoverWobble + scrollWobble;
     shaderUniforms.uSquash.value = squashPos.current;
     shaderUniforms.uDrag.value.copy(dragCurrent.current);
 
-    // Root body cursor follow + intro drop
     if (rootRef.current) {
-      const pointerX = state.pointer.x;
-      const pointerY = state.pointer.y;
-      const targetRotY = pointerX * 0.36 + dragCurrent.current.x * 0.25;
-      const targetRotX = -pointerY * 0.22 - dragCurrent.current.y * 0.2;
-      rootRef.current.rotation.y = THREE.MathUtils.lerp(
-        rootRef.current.rotation.y,
-        targetRotY,
-        dt * 5
-      );
-      rootRef.current.rotation.x = THREE.MathUtils.lerp(
-        rootRef.current.rotation.x,
-        targetRotX,
-        dt * 5
-      );
+      const targetRotY = state.pointer.x * 0.34 + dragCurrent.current.x * 0.25;
+      const targetRotX = -state.pointer.y * 0.2 - dragCurrent.current.y * 0.2;
+      rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, targetRotY, dt * 5);
+      rootRef.current.rotation.x = THREE.MathUtils.lerp(rootRef.current.rotation.x, targetRotX, dt * 5);
+
       const dropY = (1 - introDropProgress) * 3.8;
-      const idleBob = Math.sin(t * ex.idleSpeed) * 0.06;
-      rootRef.current.position.y = dropY + hopPos.current + idleBob + (hovered ? 0.06 : 0);
+      const idleBob = Math.sin(t * ex.idleSpeed) * 0.05;
+      rootRef.current.position.y = dropY + hopPos.current + idleBob + (hovered ? 0.05 : 0);
     }
 
-    // Face & eye tracking
     if (faceRef.current) {
       faceRef.current.position.x = THREE.MathUtils.lerp(
         faceRef.current.position.x,
-        state.pointer.x * 0.08 + dragCurrent.current.x * 0.14,
+        state.pointer.x * 0.075 + dragCurrent.current.x * 0.13,
         dt * 8
       );
       faceRef.current.position.y = THREE.MathUtils.lerp(
         faceRef.current.position.y,
-        0.08 + state.pointer.y * 0.06 + dragCurrent.current.y * 0.14 - squashPos.current * 0.16,
+        -0.02 + state.pointer.y * 0.055 + dragCurrent.current.y * 0.13 - squashPos.current * 0.16,
         dt * 8
       );
     }
@@ -257,14 +257,17 @@ export function Slime3D({
       rightEyeRef.current.scale.set(ex.pupilScale, sy, 1);
     }
 
-    if (leftBrowRef.current && rightBrowRef.current) {
-      leftBrowRef.current.rotation.z = -ex.browAngle;
-      rightBrowRef.current.rotation.z = ex.browAngle;
+    if (mouthRef.current) {
+      const curveScale = ex.mouthCurve >= 0 ? 0.85 + ex.mouthCurve : 0.45;
+      mouthRef.current.scale.set(1, curveScale, 1);
     }
 
-    if (mouthRef.current) {
-      mouthRef.current.scale.y = ex.mouthCurve >= 0 ? 1 + ex.mouthCurve : -1;
-    }
+    // Gentle floating motion on tiny suspended jelly bubbles
+    bubbleRefs.current.forEach((mesh, idx) => {
+      if (!mesh) return;
+      const b = BUBBLES[idx];
+      mesh.position.y = b.pos[1] + Math.sin(t * b.speed + idx) * 0.03;
+    });
   });
 
   const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
@@ -293,15 +296,15 @@ export function Slime3D({
   return (
     <>
       <Sparkles
-        count={42}
-        scale={4.6}
-        size={2.6}
-        speed={0.45}
-        opacity={0.65}
+        count={36}
+        scale={4.5}
+        size={2.2}
+        speed={0.4}
+        opacity={0.58}
         color={personality.particleColor}
       />
 
-      <Float speed={1.6} rotationIntensity={0.08} floatIntensity={0.18}>
+      <Float speed={1.4} rotationIntensity={0.06} floatIntensity={0.14}>
         <group
           ref={rootRef}
           onPointerOver={() => {
@@ -317,53 +320,75 @@ export function Slime3D({
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
         >
-          {/* Inner glowing core light (pure jelly, no internal objects) */}
-          <pointLight ref={coreGlowRef} intensity={2.6} distance={4.5} color={personality.coreColor} />
+          {/* Soft internal jelly glow */}
+          <pointLight ref={coreGlowRef} intensity={3.2} distance={4.5} color={personality.coreColor} />
 
-          {/* Glossy translucent outer jelly body */}
+          {/* Tiny suspended air bubbles inside the jelly */}
+          {BUBBLES.map((b, idx) => (
+            <mesh
+              key={idx}
+              ref={(el) => {
+                bubbleRefs.current[idx] = el;
+              }}
+              position={b.pos}
+              material={bubbleMaterial}
+            >
+              <sphereGeometry args={[b.r, 16, 16]} />
+            </mesh>
+          ))}
+
+          {/* Glossy translucent gumdrop jelly body */}
           <mesh ref={jellyRef} material={jellyMaterial} castShadow receiveShadow>
-            <sphereGeometry args={[1.14, 64, 64]} />
+            <sphereGeometry args={[1.16, 64, 64]} />
           </mesh>
 
-          {/* Cute Expressive 3D Face */}
-          <group ref={faceRef} position={[0, 0.08, 1.03]}>
-            {/* Left Eye */}
-            <group ref={leftEyeRef} position={[-0.28, 0.1, 0]}>
+          {/* Cute Kawaii Face */}
+          <group ref={faceRef} position={[0, -0.02, 1.05]}>
+            {/* Left Glossy Eye + Dual Catchlights */}
+            <group ref={leftEyeRef} position={[-0.31, 0.1, 0]}>
               <mesh>
-                <sphereGeometry args={[0.105, 24, 24]} />
-                <meshStandardMaterial color="#070B14" roughness={0.1} />
+                <sphereGeometry args={[0.115, 24, 24]} />
+                <meshStandardMaterial color="#05070B" roughness={0.05} metalness={0.1} />
               </mesh>
-              <mesh position={[0.032, 0.04, 0.085]}>
-                <sphereGeometry args={[0.032, 12, 12]} />
+              <mesh position={[-0.032, 0.044, 0.095]}>
+                <sphereGeometry args={[0.036, 12, 12]} />
+                <meshBasicMaterial color="#FFFFFF" />
+              </mesh>
+              <mesh position={[0.035, -0.032, 0.095]}>
+                <sphereGeometry args={[0.016, 10, 10]} />
                 <meshBasicMaterial color="#FFFFFF" />
               </mesh>
             </group>
 
-            {/* Right Eye */}
-            <group ref={rightEyeRef} position={[0.28, 0.1, 0]}>
+            {/* Right Glossy Eye + Dual Catchlights */}
+            <group ref={rightEyeRef} position={[0.31, 0.1, 0]}>
               <mesh>
-                <sphereGeometry args={[0.105, 24, 24]} />
-                <meshStandardMaterial color="#070B14" roughness={0.1} />
+                <sphereGeometry args={[0.115, 24, 24]} />
+                <meshStandardMaterial color="#05070B" roughness={0.05} metalness={0.1} />
               </mesh>
-              <mesh position={[0.032, 0.04, 0.085]}>
-                <sphereGeometry args={[0.032, 12, 12]} />
+              <mesh position={[-0.032, 0.044, 0.095]}>
+                <sphereGeometry args={[0.036, 12, 12]} />
+                <meshBasicMaterial color="#FFFFFF" />
+              </mesh>
+              <mesh position={[0.035, -0.032, 0.095]}>
+                <sphereGeometry args={[0.016, 10, 10]} />
                 <meshBasicMaterial color="#FFFFFF" />
               </mesh>
             </group>
 
-            {/* Brows */}
-            <mesh ref={leftBrowRef} position={[-0.28, 0.27, 0.02]}>
-              <capsuleGeometry args={[0.02, 0.14, 6, 12]} />
-              <meshStandardMaterial color="#070B14" />
+            {/* Soft Rosy Cheek Blushes */}
+            <mesh position={[-0.48, -0.06, -0.05]} scale={[1.35, 0.85, 0.2]}>
+              <sphereGeometry args={[0.1, 16, 16]} />
+              <meshBasicMaterial color="#FDA4AF" transparent opacity={0.38} />
             </mesh>
-            <mesh ref={rightBrowRef} position={[0.28, 0.27, 0.02]}>
-              <capsuleGeometry args={[0.02, 0.14, 6, 12]} />
-              <meshStandardMaterial color="#070B14" />
+            <mesh position={[0.48, -0.06, -0.05]} scale={[1.35, 0.85, 0.2]}>
+              <sphereGeometry args={[0.1, 16, 16]} />
+              <meshBasicMaterial color="#FDA4AF" transparent opacity={0.38} />
             </mesh>
 
-            {/* Mouth */}
-            <mesh ref={mouthRef} geometry={mouthGeo} position={[0, -0.1, 0.03]}>
-              <meshStandardMaterial color="#070B14" roughness={0.2} />
+            {/* Cute Curved Smile */}
+            <mesh ref={mouthRef} geometry={mouthGeo} position={[0, -0.05, 0.05]}>
+              <meshStandardMaterial color="#070B14" roughness={0.18} />
             </mesh>
           </group>
         </group>
