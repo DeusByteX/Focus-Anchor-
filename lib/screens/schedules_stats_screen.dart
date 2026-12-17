@@ -48,6 +48,8 @@ class SchedulesStatsScreen extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: 16),
+        _WeeklyFocusCard(history: controller.history),
         const SizedBox(height: 20),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -341,6 +343,116 @@ class _MetricTile extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(label, style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WeeklyFocusCard extends StatelessWidget {
+  const _WeeklyFocusCard({required this.history});
+
+  final List<SessionHistoryEntry> history;
+
+  static const _letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final days = List.generate(7, (i) => today.subtract(Duration(days: 6 - i)));
+
+    final minsPerDay = days.map((d) {
+      final startMs = d.millisecondsSinceEpoch;
+      final endMs = d.add(const Duration(days: 1)).millisecondsSinceEpoch;
+      final sec = history
+          .where((e) => e.timestampMs >= startMs && e.timestampMs < endMs)
+          .fold<int>(0, (sum, e) => sum + e.durationSec);
+      return sec ~/ 60;
+    }).toList();
+
+    final maxMins = minsPerDay.fold<int>(30, (a, b) => b > a ? b : a);
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('7-Day Focus Activity',
+                    style: TextStyle(fontWeight: FontWeight.w800)),
+                Text(
+                  '${minsPerDay.fold(0, (a, b) => a + b)}m total',
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: scheme.primary),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 82,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: List.generate(7, (i) {
+                  final mins = minsPerDay[i];
+                  final ratio = (mins / maxMins).clamp(0.08, 1.0);
+                  final isToday = i == 6;
+                  return Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Text(
+                          mins > 0 ? '${mins}m' : '',
+                          style: TextStyle(
+                              fontSize: 10, color: scheme.onSurfaceVariant),
+                        ),
+                        const SizedBox(height: 4),
+                        Flexible(
+                          child: FractionallySizedBox(
+                            heightFactor: ratio,
+                            child: Container(
+                              width: 18,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(6),
+                                gradient: LinearGradient(
+                                  begin: Alignment.bottomCenter,
+                                  end: Alignment.topCenter,
+                                  colors: isToday
+                                      ? [scheme.primary, scheme.secondary]
+                                      : [
+                                          scheme.primary.withValues(alpha: 0.45),
+                                          scheme.primary.withValues(alpha: 0.75),
+                                        ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          _letters[(days[i].weekday - 1).clamp(0, 6)],
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight:
+                                isToday ? FontWeight.bold : FontWeight.normal,
+                            color: isToday
+                                ? scheme.primary
+                                : scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+              ),
+            ),
           ],
         ),
       ),

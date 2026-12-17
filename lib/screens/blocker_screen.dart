@@ -13,6 +13,7 @@ class BlockerScreen extends StatefulWidget {
 
 class _BlockerScreenState extends State<BlockerScreen> {
   String _search = '';
+  int _appFilter = 0; // 0=All, 1=Blocked, 2=With Limits
   final _websiteCtrl = TextEditingController();
   Timer? _usageRefreshTimer;
 
@@ -38,6 +39,12 @@ class _BlockerScreenState extends State<BlockerScreen> {
     final sf = c.shortFormConfig;
     final scheme = Theme.of(context).colorScheme;
     final filteredApps = c.installedApps.where((app) {
+      if (_appFilter == 1 && !c.blockedApps.contains(app.packageName)) {
+        return false;
+      }
+      if (_appFilter == 2 && !c.dailyLimits.containsKey(app.packageName)) {
+        return false;
+      }
       if (_search.isEmpty) return true;
       final q = _search.toLowerCase();
       return app.appName.toLowerCase().contains(q) ||
@@ -286,6 +293,27 @@ class _BlockerScreenState extends State<BlockerScreen> {
             hintText: 'Search installed apps...',
             isDense: true,
           ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: [
+            ChoiceChip(
+              label: Text('All (${c.installedApps.length})'),
+              selected: _appFilter == 0,
+              onSelected: (_) => setState(() => _appFilter = 0),
+            ),
+            ChoiceChip(
+              label: Text('Blocked (${c.blockedApps.length})'),
+              selected: _appFilter == 1,
+              onSelected: (_) => setState(() => _appFilter = 1),
+            ),
+            ChoiceChip(
+              label: Text('Limits (${c.dailyLimits.length})'),
+              selected: _appFilter == 2,
+              onSelected: (_) => setState(() => _appFilter = 2),
+            ),
+          ],
         ),
         const SizedBox(height: 10),
         if (filteredApps.isEmpty)

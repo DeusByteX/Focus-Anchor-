@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:focus_anchor/main.dart';
 import 'package:focus_anchor/models/focus_models.dart';
 import 'package:focus_anchor/screens/blocker_screen.dart';
+import 'package:focus_anchor/screens/timer_screen.dart';
 import 'package:focus_anchor/services/native_bridge.dart';
 import 'package:focus_anchor/state/focus_controller.dart';
 
@@ -150,7 +151,8 @@ void main() {
     expect(find.text('25:00'), findsOneWidget);
 
     final startBtn = find.text('Start Focus (1 apps blocked)');
-    await tester.scrollUntilVisible(startBtn, 200);
+    await tester.drag(find.byType(TimerScreen), const Offset(0, -350));
+    await tester.pumpAndSettle();
     await tester.tap(startBtn);
     await tester.pumpAndSettle();
     expect(bridge.timerStarted, isTrue);

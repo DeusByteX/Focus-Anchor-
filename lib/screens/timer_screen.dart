@@ -106,7 +106,40 @@ class TimerScreen extends StatelessWidget {
             selected: {controller.selectedMode},
             onSelectionChanged: (s) => controller.setSelectedMode(s.first),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: const [
+                ('Deep Study', 25),
+                ('Coding Sprint', 50),
+                ('Exam Prep', 90),
+                ('Reading', 30),
+              ].map((preset) {
+                final isActive = controller.sessionLabel == preset.$1 &&
+                    controller.selectedMinutes == preset.$2;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ActionChip(
+                    avatar: Icon(
+                      Icons.auto_awesome_rounded,
+                      size: 15,
+                      color: isActive ? scheme.primary : scheme.onSurfaceVariant,
+                    ),
+                    label: Text('${preset.$1} • ${preset.$2}m'),
+                    side: isActive
+                        ? BorderSide(color: scheme.primary, width: 1.2)
+                        : null,
+                    onPressed: () {
+                      controller.setSessionLabel(preset.$1);
+                      controller.setSelectedMinutes(preset.$2);
+                    },
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          const SizedBox(height: 14),
         ],
         // Hero Chronograph Ring
         Center(
