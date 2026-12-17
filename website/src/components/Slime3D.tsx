@@ -87,19 +87,17 @@ export function Slime3D({
   const jellyMaterial = useMemo(() => {
     const mat = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(personality.jellyColor),
-      transmission: 0.78,
-      opacity: 1,
+      emissive: new THREE.Color(personality.coreColor),
+      emissiveIntensity: 0.22,
+      opacity: 0.84,
       transparent: true,
-      roughness: 0.05,
+      depthWrite: false,
+      roughness: 0.06,
       metalness: 0.0,
-      ior: 1.42,
-      thickness: 1.85,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.02,
+      clearcoatRoughness: 0.03,
       iridescence: 0.22,
       iridescenceIOR: 1.3,
-      attenuationDistance: 1.5,
-      attenuationColor: new THREE.Color(personality.coreColor),
     });
 
     mat.onBeforeCompile = (shader) => {
@@ -151,11 +149,9 @@ export function Slime3D({
     () =>
       new THREE.MeshPhysicalMaterial({
         color: '#FFFFFF',
-        transmission: 0.92,
         transparent: true,
-        opacity: 0.85,
-        roughness: 0.04,
-        ior: 1.33,
+        opacity: 0.32,
+        roughness: 0.05,
         clearcoat: 1.0,
       }),
     []
@@ -186,7 +182,7 @@ export function Slime3D({
     currentJellyColor.current.lerp(targetJellyColor.current, dt * 3.2);
     currentCoreColor.current.lerp(targetCoreColor.current, dt * 3.2);
     jellyMaterial.color.copy(currentJellyColor.current);
-    jellyMaterial.attenuationColor.copy(currentCoreColor.current);
+    jellyMaterial.emissive.copy(currentCoreColor.current);
     if (coreGlowRef.current) {
       coreGlowRef.current.color.copy(currentCoreColor.current);
     }
@@ -343,12 +339,16 @@ export function Slime3D({
           </mesh>
 
           {/* Cute Kawaii Face */}
-          <group ref={faceRef} position={[0, -0.02, 1.05]}>
+          <group ref={faceRef} position={[0, -0.02, 1.08]}>
             {/* Left Eye */}
             <group ref={leftEyeRef} position={[-0.31, 0.1, 0]}>
               <mesh>
                 <sphereGeometry args={[0.115, 24, 24]} />
                 <meshBasicMaterial color="#05070B" />
+              </mesh>
+              <mesh position={[-0.032, 0.042, 0.095]}>
+                <sphereGeometry args={[0.034, 12, 12]} />
+                <meshBasicMaterial color="#FFFFFF" />
               </mesh>
             </group>
 
@@ -357,6 +357,10 @@ export function Slime3D({
               <mesh>
                 <sphereGeometry args={[0.115, 24, 24]} />
                 <meshBasicMaterial color="#05070B" />
+              </mesh>
+              <mesh position={[-0.032, 0.042, 0.095]}>
+                <sphereGeometry args={[0.034, 12, 12]} />
+                <meshBasicMaterial color="#FFFFFF" />
               </mesh>
             </group>
 
