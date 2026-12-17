@@ -27,10 +27,6 @@ export function Slime3D({
   const leftBrowRef = useRef<THREE.Mesh>(null);
   const rightBrowRef = useRef<THREE.Mesh>(null);
   const mouthRef = useRef<THREE.Mesh>(null);
-  const coreFocusRef = useRef<THREE.Mesh>(null);
-  const coreShieldRef = useRef<THREE.Mesh>(null);
-  const coreAnalyticsRef = useRef<THREE.Group>(null);
-  const coreGuardianRef = useRef<THREE.Mesh>(null);
   const coreGlowRef = useRef<THREE.PointLight>(null);
 
   const [hovered, setHovered] = useState(false);
@@ -269,27 +265,6 @@ export function Slime3D({
     if (mouthRef.current) {
       mouthRef.current.scale.y = ex.mouthCurve >= 0 ? 1 + ex.mouthCurve : -1;
     }
-
-    // Personality-specific core animations
-    if (coreFocusRef.current) {
-      coreFocusRef.current.visible = personality.id === 'focus';
-      coreFocusRef.current.rotation.z = t * 0.7;
-      coreFocusRef.current.rotation.x = Math.sin(t * 0.6) * 0.35;
-    }
-    if (coreShieldRef.current) {
-      coreShieldRef.current.visible = personality.id === 'shield';
-      coreShieldRef.current.rotation.y = t * 0.8;
-    }
-    if (coreAnalyticsRef.current) {
-      coreAnalyticsRef.current.visible = personality.id === 'analytics';
-      coreAnalyticsRef.current.rotation.y = t * 1.1;
-      coreAnalyticsRef.current.rotation.x = t * 0.7;
-    }
-    if (coreGuardianRef.current) {
-      coreGuardianRef.current.visible = personality.id === 'guardian';
-      coreGuardianRef.current.rotation.y = -t * 0.65;
-      coreGuardianRef.current.rotation.z = t * 0.4;
-    }
   });
 
   const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
@@ -342,59 +317,8 @@ export function Slime3D({
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
         >
-          {/* Inner glowing core light */}
+          {/* Inner glowing core light (pure jelly, no internal objects) */}
           <pointLight ref={coreGlowRef} intensity={2.6} distance={4.5} color={personality.coreColor} />
-
-          {/* Personality-specific inner 3D cores */}
-          <mesh ref={coreFocusRef}>
-            <torusGeometry args={[0.42, 0.085, 18, 48]} />
-            <meshStandardMaterial
-              color={personality.coreColor}
-              emissive={personality.coreColor}
-              emissiveIntensity={1.2}
-              roughness={0.2}
-            />
-          </mesh>
-
-          <mesh ref={coreShieldRef}>
-            <octahedronGeometry args={[0.48, 0]} />
-            <meshStandardMaterial
-              color={personality.coreColor}
-              emissive={personality.coreColor}
-              emissiveIntensity={1.1}
-              roughness={0.25}
-              metalness={0.3}
-            />
-          </mesh>
-
-          <group ref={coreAnalyticsRef}>
-            <mesh>
-              <torusGeometry args={[0.44, 0.045, 14, 40]} />
-              <meshStandardMaterial
-                color={personality.coreColor}
-                emissive={personality.coreColor}
-                emissiveIntensity={1.3}
-              />
-            </mesh>
-            <mesh rotation={[Math.PI / 2, 0.4, 0]}>
-              <torusGeometry args={[0.32, 0.04, 14, 40]} />
-              <meshStandardMaterial
-                color={personality.rimColor}
-                emissive={personality.rimColor}
-                emissiveIntensity={1.2}
-              />
-            </mesh>
-          </group>
-
-          <mesh ref={coreGuardianRef}>
-            <icosahedronGeometry args={[0.46, 0]} />
-            <meshStandardMaterial
-              color={personality.coreColor}
-              emissive={personality.coreColor}
-              emissiveIntensity={1.25}
-              roughness={0.18}
-            />
-          </mesh>
 
           {/* Glossy translucent outer jelly body */}
           <mesh ref={jellyRef} material={jellyMaterial} castShadow receiveShadow>
