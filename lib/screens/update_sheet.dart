@@ -175,7 +175,7 @@ class _UpdateSheetState extends State<UpdateSheet> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Point to your update.json or GitHub Releases API (https://api.github.com/repos/OWNER/REPO/releases/latest). Only signature-verified APKs are allowed.',
+                    'Point to your public Vercel update.json (e.g. https://your-site.vercel.app/update.json) or a public GitHub Releases URL.',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 8),

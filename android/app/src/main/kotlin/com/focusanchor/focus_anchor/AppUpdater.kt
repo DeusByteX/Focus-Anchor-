@@ -94,7 +94,15 @@ object AppUpdater {
                 val parsed = parseManifest(json, currentCode)
                 val latestCode = parsed.first
                 val latestName = parsed.second
-                val apkUrl = parsed.third
+                val rawApkUrl = parsed.third
+                val apkUrl = if (rawApkUrl.isNotBlank() &&
+                    !rawApkUrl.startsWith("http://", ignoreCase = true) &&
+                    !rawApkUrl.startsWith("https://", ignoreCase = true)
+                ) {
+                    URL(URL(trimmed), rawApkUrl).toString()
+                } else {
+                    rawApkUrl
+                }
                 val notes = parsed.fourth
 
                 val hasUpdate = apkUrl.startsWith("https://", ignoreCase = true) &&
